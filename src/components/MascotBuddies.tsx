@@ -13,6 +13,8 @@ interface BuddyProps {
   rotate?: number;
   activeId: string | null;
   onPoke: (id: string) => void;
+  /** Which way the speech bubble opens, so it never leaves the screen. */
+  bubble?: 'left' | 'right' | 'center';
   children: React.ReactNode;
 }
 
@@ -26,8 +28,11 @@ const Buddy: React.FC<BuddyProps> = ({
   rotate = 0,
   activeId,
   onPoke,
+  bubble = 'center',
   children,
 }) => {
+  const bubblePos =
+    bubble === 'left' ? 'left-0 origin-bottom-left' : bubble === 'right' ? 'right-0 origin-bottom-right' : 'left-1/2 -translate-x-1/2';
   return (
     <div
       className={`absolute z-30 ${className}`}
@@ -58,7 +63,7 @@ const Buddy: React.FC<BuddyProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 4, scale: 0.9 }}
               transition={SPRING_BOUNCY}
-              className="pointer-events-none absolute -top-10 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/10 bg-ink px-2.5 py-1 font-mono text-[10px] font-bold text-white shadow-lg"
+              className={`pointer-events-none absolute -top-10 z-40 whitespace-nowrap rounded-lg ${bubblePos} border border-white/10 bg-ink px-2.5 py-1 font-mono text-[10px] font-bold text-white shadow-lg`}
             >
               {speech}
             </motion.span>
@@ -115,6 +120,7 @@ export const MascotBuddies: React.FC = () => {
       {/* Green box — upper left */}
       <Buddy
         id="green"
+        bubble="left"
         label="Green buddy"
         speech="BuildVerse honourable mention! 🏆"
         className="-top-12 left-[3%] sm:-top-10 sm:left-[8%]"
@@ -137,6 +143,7 @@ export const MascotBuddies: React.FC = () => {
       {/* Red circle — upper right (the watcher) */}
       <Buddy
         id="red"
+        bubble="right"
         label="Red buddy"
         speech="I'm watching you build! 👀"
         className="-top-12 right-[4%] sm:-top-11 sm:right-[10%]"
@@ -156,6 +163,7 @@ export const MascotBuddies: React.FC = () => {
       {/* Orange — far right (hidden on small screens so it never covers the headline) */}
       <Buddy
         id="orange"
+        bubble="right"
         label="Orange buddy"
         speech="Ship it! 🚀"
         className="top-[40%] -right-6 hidden sm:block lg:-right-10"
@@ -194,6 +202,7 @@ export const MascotBuddies: React.FC = () => {
       {/* Blue pouch — far left */}
       <Buddy
         id="blue"
+        bubble="left"
         label="Blue buddy"
         speech="UNILAG maths + UX 📐"
         className="top-[38%] -left-6 hidden sm:block lg:-left-10"

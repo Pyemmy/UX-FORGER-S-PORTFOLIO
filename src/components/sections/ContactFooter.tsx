@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowUp, Copy, Mail } from 'lucide-react';
 import { PERSONAL_INFO } from '../../data/portfolioData';
 import { useToast } from '../ui/Toast';
+import { FooterBalloons } from '../FooterBalloons';
 import { EASE_OUT, REVEAL_VIEWPORT, SPRING_BOUNCY } from '../../utils/motion';
 
 const Sparkle: React.FC<{ fill: string; className: string; delay: number }> = ({ fill, className, delay }) => (
@@ -44,22 +45,26 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNa
         transition={{ duration: 0.8, ease: EASE_OUT }}
         className="relative flex flex-col items-center overflow-hidden rounded-[2.5rem] border-[3px] border-ink bg-[#FFCC33] p-8 text-center shadow-[8px_8px_0_#141618] sm:p-14 lg:p-16"
       >
+        <FooterBalloons />
         <Sparkle fill="#FF758F" className="left-5 top-5 sm:left-7 sm:top-7" delay={0.3} />
         <Sparkle fill="#4FD1C5" className="bottom-5 right-5 sm:bottom-7 sm:right-7" delay={0.45} />
 
-        <p className="mb-2 font-serif text-lg font-medium italic tracking-tight text-ink sm:text-2xl">got an idea?</p>
+        <p className="relative z-10 mb-3 mt-6 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold text-ink sm:mt-2">
+          You made it to the end 🎉
+        </p>
+        <p className="relative z-10 mb-2 font-serif text-lg font-medium italic tracking-tight text-ink sm:text-2xl">got an idea?</p>
         <h2
           id="contact-title"
-          className="mb-4 max-w-2xl font-display text-4xl font-black leading-[1.05] tracking-tight text-ink sm:text-6xl md:text-7xl"
+          className="relative z-10 mb-4 max-w-2xl font-display text-4xl font-black leading-[1.05] tracking-tight text-ink sm:text-6xl md:text-7xl"
         >
           Let&apos;s build something fun.
         </h2>
-        <p className="max-w-md text-sm font-medium text-ink-2 sm:text-base">
+        <p className="relative z-10 max-w-md text-sm font-medium text-ink-2 sm:text-base">
           {PERSONAL_INFO.availability}. Product design, design engineering, or a fast prototype. Tell me what
           you&apos;re building.
         </p>
 
-        <div className="group my-6 flex flex-col items-center">
+        <div className="group relative z-10 my-6 flex flex-col items-center">
           <button
             type="button"
             onClick={() => copy(PERSONAL_INFO.email, 'Email copied')}
@@ -84,7 +89,8 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNa
           </svg>
         </div>
 
-        <ul className="z-10 mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+        <p className="relative z-10 -mt-2 mb-4 font-mono text-[11px] text-ink-2">Psst… tap the balloons.</p>
+        <ul className="relative z-30 mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <li>
             <a
               href={`mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent("Let's build something")}`}

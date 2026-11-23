@@ -38,6 +38,14 @@ export interface ProjectItem {
   mockupImage?: string;
   /** Extra screens shown in the case study gallery. */
   gallery?: { src: string; alt: string }[];
+  /**
+   * Self-playing preview on the project card and case-study hero.
+   * - scroll: one tall full-page screenshot that scrolls by itself inside a browser frame
+   * - slides: several screens that advance on their own (framed = draw a browser frame around raw screens)
+   */
+  preview?:
+    | { kind: 'scroll'; src: string; url?: string }
+    | { kind: 'slides'; frames: { src: string; alt: string }[]; framed?: boolean; url?: string };
   numberIndex?: string;
   displayTitle?: string;
   displayCategory?: string;
@@ -52,24 +60,6 @@ export interface CapabilityItem {
   summary: string;
   outcomes: string[];
   tags: string[];
-}
-
-export interface ExperimentItem {
-  id: string;
-  title: string;
-  category: string;
-  duration: string;
-  liveUrl?: string;
-  description: string;
-  stack: string[];
-  badge: string;
-  color: string;
-  status: 'Live Experiment' | 'Interactive Prototype' | 'Lab / In Progress';
-  whatItIs: string;
-  whatItDoes: string;
-  whyItExists: string;
-  /** Slug of the matching case study in PROJECTS, if there is one. */
-  projectSlug?: string;
 }
 
 export interface TestimonialItem {
@@ -199,77 +189,6 @@ export const CAPABILITIES: CapabilityItem[] = [
   },
 ];
 
-export const EXPERIMENTS: ExperimentItem[] = [
-  {
-    id: 'quickbill',
-    title: 'QuickBill',
-    category: 'Fintech Voice Invoicing',
-    duration: '3-hour build',
-    liveUrl: 'https://quickbill-m-cord.onrender.com',
-    description:
-      'Turns plain-English or Nigerian Pidgin voice instructions into a formatted, WhatsApp-ready PDF invoice.',
-    stack: ['Google AI Studio', 'Render', 'Node.js', 'WhatsApp Webhook'],
-    badge: '3-HOUR HACKATHON BUILD',
-    color: '#EE5828',
-    status: 'Live Experiment',
-    whatItIs: 'A voice-to-PDF invoice generator built for informal market merchants in West Africa.',
-    whatItDoes: 'Transcribes spoken Nigerian Pidgin and plain English into formatted line-item calculations and instant PDF export.',
-    whyItExists: 'Solo traders lose significant revenue and time calculating bills manually over chat.',
-    projectSlug: 'quickbill',
-  },
-  {
-    id: 'forge-ai',
-    title: 'FORGE: AI Product Engineer',
-    category: 'Product Engineering Concept',
-    duration: '5-hour build',
-    liveUrl: 'https://forge-ai-ebon-six.vercel.app',
-    description:
-      'An interactive platform that visualizes ambiguous text prompts synthesizing into structured design tokens, wireframes, and production React code.',
-    stack: ['React', 'Motion', 'Vercel', 'Tailwind CSS'],
-    badge: '5-HOUR LIVE BUILD',
-    color: '#9B8AF5',
-    status: 'Interactive Prototype',
-    whatItIs: 'A concept demonstrator exploring real-time UI code synthesis with dynamic state transitions.',
-    whatItDoes: 'Simulates the transformation of abstract product briefs into interactive tokens and components at 60 FPS.',
-    whyItExists: 'To test how designers and developers can visualize AI code synthesis without black-box confusion.',
-    projectSlug: 'forge-ai',
-  },
-  {
-    id: 'vale',
-    title: 'Vale Interactive Candle',
-    category: 'Sensory Web Experience',
-    duration: 'Design + Build Sprint',
-    liveUrl: 'https://vale-h7ne.vercel.app',
-    description:
-      'An ambient interactive candle site where visitors virtually ignite the candle wick, triggering dynamic canvas illumination and warm audio.',
-    stack: ['Interactive Canvas', 'Vercel', 'CSS Illumination', 'Sound FX'],
-    badge: 'LIVE ON VERCEL',
-    color: '#C85A3A',
-    status: 'Live Experiment',
-    whatItIs: 'An experiential e-commerce concept testing digital warmth and physical metaphor.',
-    whatItDoes: 'Maps cursor interaction to wick physics, dims surrounding surfaces, and modulates ambient scent color temperature.',
-    whyItExists: 'Luxury artisanal brands need emotional texture online that flat static catalog photos cannot deliver.',
-    projectSlug: 'vale',
-  },
-  {
-    id: 'smartajo',
-    title: 'SmartAjo',
-    category: 'AI Default Risk Scoring',
-    duration: 'Hackathon Concept',
-    liveUrl: 'https://smartajo-seven.vercel.app/',
-    description:
-      'A digital trust layer for Nigeria’s informal cooperative savings circles, featuring AI default risk scoring and USSD flows.',
-    stack: ['Fintech UX', 'USSD Journeys', 'Credit Profiling', 'Multilingual'],
-    badge: 'FINTECH CONCEPT',
-    color: '#0C7770',
-    status: 'Live Experiment',
-    whatItIs: 'A community savings risk-scoring prototype for informal cooperative groups (Ajo/Esusu).',
-    whatItDoes: 'Evaluates informal payout reliability to recommend sustainable contribution amounts across 4 Nigerian languages.',
-    whyItExists: 'Informal savings organizers take personal financial liability when group members default on their turns.',
-    projectSlug: 'smartajo',
-  },
-];
-
 export const PROJECTS: ProjectItem[] = [
   {
     id: 'qualityhub',
@@ -293,8 +212,22 @@ export const PROJECTS: ProjectItem[] = [
     technologies: ['Google AI Studio', 'React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
     mockupImage: '/assets/projects/qualityhub.webp',
     gallery: [
-      { src: '/assets/projects/qualityhub-2.webp', alt: 'QualityHub student dashboard with course reviews and complaint tracking' },
+      { src: '/assets/projects/qualityhub-s1.webp', alt: 'Student hub: course reviews, top complaints and quick actions' },
+      { src: '/assets/projects/qualityhub-s2.webp', alt: 'Lodging a SERVICOM complaint with category, severity and location' },
+      { src: '/assets/projects/qualityhub-s3.webp', alt: 'Tracking a complaint through its resolution timeline' },
+      { src: '/assets/projects/qualityhub-s4.webp', alt: '“Where do I go?” service directory for campus issues' },
     ],
+    preview: {
+      kind: 'slides',
+      framed: true,
+      url: 'qas-servicom-compliance-platform.vercel.app',
+      frames: [
+        { src: '/assets/projects/qualityhub-s1.webp', alt: 'QualityHub student hub' },
+        { src: '/assets/projects/qualityhub-s2.webp', alt: 'Lodge a complaint' },
+        { src: '/assets/projects/qualityhub-s3.webp', alt: 'Track complaints' },
+        { src: '/assets/projects/qualityhub-s4.webp', alt: 'Service directory' },
+      ],
+    },
     numberIndex: '01',
     displayTitle: 'QualityHub',
     displayCategory: 'Institutional Compliance Platform',
@@ -388,8 +321,22 @@ export const PROJECTS: ProjectItem[] = [
     technologies: ['WhatsApp Business API', 'USSD Flows', 'Figma', 'Fintech UX'],
     mockupImage: '/assets/projects/babasika.webp',
     gallery: [
-      { src: '/assets/projects/babasika-2.webp', alt: 'BabaSika landing page: “Small small, your future dey grow.”' },
+      { src: '/assets/projects/babasika-s1.webp', alt: 'Landing: “Small small, your future dey grow.” with WhatsApp and USSD entry points' },
+      { src: '/assets/projects/babasika-s2.webp', alt: 'Saver dashboard: quick cash, old-age money and recent activity' },
+      { src: '/assets/projects/babasika-s3.webp', alt: 'Conversational onboarding in the WhatsApp flow' },
+      { src: '/assets/projects/babasika-s4.webp', alt: 'Offline USSD flow for feature phones' },
     ],
+    preview: {
+      kind: 'slides',
+      framed: true,
+      url: 'baba-sika.vercel.app',
+      frames: [
+        { src: '/assets/projects/babasika-s1.webp', alt: 'BabaSika landing' },
+        { src: '/assets/projects/babasika-s2.webp', alt: 'Saver dashboard' },
+        { src: '/assets/projects/babasika-s3.webp', alt: 'WhatsApp onboarding' },
+        { src: '/assets/projects/babasika-s4.webp', alt: 'USSD flow' },
+      ],
+    },
     liveUrl: 'https://baba-sika.vercel.app/',
     numberIndex: '02',
     displayTitle: 'BabaSika',
@@ -469,6 +416,13 @@ export const PROJECTS: ProjectItem[] = [
     gallery: [
       { src: '/assets/projects/pocketa-2.webp', alt: 'Pocketa savings goals and money-left screens' },
     ],
+    preview: {
+      kind: 'slides',
+      frames: [
+        { src: '/assets/projects/pocketa.webp', alt: 'Pocketa goals and money-left screens' },
+        { src: '/assets/projects/pocketa-2.webp', alt: 'Pocketa savings goal detail' },
+      ],
+    },
     numberIndex: '03',
     displayTitle: 'Pocketa',
     displayCategory: 'Mobile Application',
@@ -550,6 +504,14 @@ export const PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/ventics-ai-2.webp', alt: 'Ventics AI landing page hero on a desktop browser' },
       { src: '/assets/projects/ventics-ai-3.webp', alt: 'Ventics AI waitlist page' },
     ],
+    preview: {
+      kind: 'slides',
+      frames: [
+        { src: '/assets/projects/ventics-ai.webp', alt: 'Ventics AI landing page' },
+        { src: '/assets/projects/ventics-ai-2.webp', alt: 'Ventics AI hero on desktop' },
+        { src: '/assets/projects/ventics-ai-3.webp', alt: 'Ventics AI waitlist' },
+      ],
+    },
     editorialSummary:
       'An AI interior staging platform that turns rough room photos into photorealistic decor in seconds.',
     myRoleTitle: 'Founding Product Designer',
@@ -620,7 +582,9 @@ export const PROJECTS: ProjectItem[] = [
     mockupImage: '/assets/projects/quickbill.webp',
     gallery: [
       { src: '/assets/projects/quickbill-2.webp', alt: 'QuickBill landing page: “Invoice. Verify. Get Paid Faster.”' },
+      { src: '/assets/projects/quickbill-page.webp', alt: 'The full QuickBill landing page' },
     ],
+    preview: { kind: 'scroll', src: '/assets/projects/quickbill-page.webp', url: 'quickbill-m-cord.onrender.com' },
     editorialSummary:
       'A voice-driven WhatsApp invoicing tool for solo bakers, artisans and vendors, built in three hours.',
     myRoleTitle: 'Product Designer & AI Engineer',
@@ -666,6 +630,8 @@ export const PROJECTS: ProjectItem[] = [
     clientOrOrg: 'Self-Initiated Build Sprint',
     technologies: ['React', 'Motion', 'Vercel', 'Tailwind CSS'],
     mockupImage: '/assets/projects/forge-ai.webp',
+    gallery: [{ src: '/assets/projects/forge-ai-page.webp', alt: 'The FORGE landing page, from idea to shipped product' }],
+    preview: { kind: 'scroll', src: '/assets/projects/forge-ai-page.webp', url: 'forge-ai-ebon-six.vercel.app' },
     numberIndex: '06',
     displayTitle: 'FORGE',
     displayCategory: 'AI Product Engineer · Landing Experience',
@@ -714,6 +680,22 @@ export const PROJECTS: ProjectItem[] = [
     clientOrOrg: 'Creative Lab Sprint',
     technologies: ['React', 'CSS Illumination', 'Sound FX', 'Vercel'],
     numberIndex: '07',
+    mockupImage: '/assets/projects/vale.webp',
+    gallery: [
+      { src: '/assets/projects/vale.webp', alt: '“Come home to something slow.” The candle waits, unlit' },
+      { src: '/assets/projects/vale-s2.webp', alt: 'Lighting the wick warms the whole page' },
+      { src: '/assets/projects/vale-s4.webp', alt: 'Each scent shifts the room’s colour temperature' },
+    ],
+    preview: {
+      kind: 'slides',
+      framed: true,
+      url: 'vale-h7ne.vercel.app',
+      frames: [
+        { src: '/assets/projects/vale.webp', alt: 'Vale, unlit' },
+        { src: '/assets/projects/vale-s2.webp', alt: 'Vale, candle lit' },
+        { src: '/assets/projects/vale-s4.webp', alt: 'Vale, a new scent' },
+      ],
+    },
     displayTitle: 'Vale',
     displayCategory: 'Experiential Candle Website',
     editorialSummary:
@@ -760,6 +742,9 @@ export const PROJECTS: ProjectItem[] = [
     clientOrOrg: 'Fintech Community Challenge',
     technologies: ['Fintech Architecture', 'Figma', 'USSD Journeys', 'Risk Scoring UX'],
     numberIndex: '08',
+    mockupImage: '/assets/projects/smartajo.webp',
+    gallery: [{ src: '/assets/projects/smartajo-page.webp', alt: 'The full Smart Ajo landing page' }],
+    preview: { kind: 'scroll', src: '/assets/projects/smartajo-page.webp', url: 'smartajo-seven.vercel.app' },
     displayTitle: 'SmartAjo',
     displayCategory: 'Fintech Trust Layer · WhatsApp & USSD',
     editorialSummary:
@@ -884,7 +869,7 @@ export const BRICK_COMPANIES = [
     name: 'EcoVest',
     role: 'Senior Product Designer',
     period: 'May 2026 — Now',
-    color: '#2FA06A',
+    color: '#23784F',
     textColor: '#FFFFFF',
     highlight: 'Designed Pocketa PFM app, Safe-to-Spend pacing engine & onboarding for 20k+ users.',
     tools: 'Figma, Design Systems, Mobile UI, FinTech Architecture',
@@ -893,7 +878,7 @@ export const BRICK_COMPANIES = [
     name: 'Forge Academy',
     role: 'Founder & Lead Instructor',
     period: 'Jun 2026 — Now',
-    color: '#EE5828',
+    color: '#C2410C',
     textColor: '#FFFFFF',
     highlight: 'Founded community academy, mentored 10+ students through design systems & AI workflows.',
     tools: 'Curriculum Design, Figma, Community, AI Tools',
@@ -902,7 +887,7 @@ export const BRICK_COMPANIES = [
     name: 'Ventics AI',
     role: 'Founding Product Designer',
     period: 'Jan — Apr 2026',
-    color: '#9B8AF5',
+    color: '#6C60AB',
     textColor: '#FFFFFF',
     highlight: 'Designed AI room transformer waitlist & editor UI, reaching 34.2% conversion.',
     tools: 'Next.js, Tailwind, Figma, Stable Diffusion Workflows',
@@ -911,7 +896,7 @@ export const BRICK_COMPANIES = [
     name: 'Wrix-Way Tech Hub',
     role: 'UI/UX Design Tutor',
     period: 'Apr — Jun 2026',
-    color: '#3062F7',
+    color: '#2D5DEA',
     textColor: '#FFFFFF',
     highlight: 'Trained students on UI principles, wireframing, and Figma prototyping fundamentals.',
     tools: 'Figma, UX Research, Design Thinking',
@@ -920,8 +905,8 @@ export const BRICK_COMPANIES = [
     name: 'Pivot',
     role: 'Product Designer',
     period: 'Dec 2025 — Now',
-    color: '#F4BE24',
-    textColor: '#121316',
+    color: '#B45309',
+    textColor: '#FFFFFF',
     highlight: 'Designing a cooperative recovery board game: safe-zone progression board and coping-strategy card decks.',
     tools: 'Therapeutic UX, Game Systems, Card & Board Design',
   },
@@ -947,7 +932,7 @@ export const BRICK_COMPANIES = [
     name: 'NAMSSN UNILAG',
     role: 'Assistant General Secretary',
     period: 'Aug 2026 — Now',
-    color: '#181B20',
+    color: '#334155',
     textColor: '#FFFFFF',
     highlight: 'Organized academic & tech empowerment initiatives for math & science students.',
     tools: 'Operations, Leadership, Mathematics',
@@ -1125,30 +1110,21 @@ export const EDUCATION_LIST = [
     period: 'Oct 2024 – Oct 2028 (expected)',
     note: 'Applying mathematical logic, statistics, and algorithms to system design.',
   },
-  {
-    institution: 'Product Design University',
-    degree: 'UI/UX Professional Diploma',
-    period: '2024',
-    note: 'Advanced product design, design systems, and design thinking.',
-  },
-  {
-    institution: 'Product Design University',
-    degree: 'Elementary Certificate in UI/UX Design',
-    period: '2024',
-    note: 'Foundations of UI design, typography, and wireframing.',
-  },
-  {
-    institution: 'Rejoice',
-    degree: 'Bootcamp for Designers',
-    period: '2024',
-    note: 'Intensive product prototyping and industry design sprints.',
-  },
-  {
-    institution: 'TID 5.0',
-    degree: 'Certificate in Tech & Design Innovation',
-    period: '2024',
-    note: 'Collaborative product development and tech innovation.',
-  },
+];
+
+export interface CertificateItem {
+  title: string;
+  issuer: string;
+  date: string;
+  /** Optional link to the credential or a scan of it, e.g. /assets/certificates/tid.webp */
+  link?: string;
+}
+
+export const CERTIFICATES: CertificateItem[] = [
+  { title: 'UI/UX Professional Diploma', issuer: 'Product Design University', date: '2024' },
+  { title: 'Elementary Certificate in UI/UX Design', issuer: 'Product Design University', date: '2024' },
+  { title: 'Bootcamp for Designers', issuer: 'Rejoice', date: '2024' },
+  { title: 'Certificate in Tech & Design Innovation', issuer: 'TID 5.0', date: '2024' },
 ];
 
 export const SKILL_CATEGORIES = [
@@ -1214,11 +1190,10 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     subtitle: 'Translating concepts into living, working software',
     quote: 'A design only becomes real when people can touch it, test it, and use it.',
     story:
-      'I don’t stop at high-fidelity mockups. My workflow bridges Figma design tokens directly into React, Tailwind, and full-stack deployments. Whether it’s crafting micro-pension flows in BabaSika or university compliance escalation in QualityHub, building in code informs every constraint I design for.',
+      'I don’t stop at mockups. I take Figma straight into React and live deployments, so every flow I design, from BabaSika’s micro-pensions to QualityHub’s escalations, is shaped by real constraints.',
     reflections: [
-      'Code-first design systems and token hierarchies',
-      'AI-assisted rapid prototyping velocity with Google AI Studio',
-      'Eliminating fidelity loss between Figma and production',
+      'Design systems that carry from Figma into code',
+      'Rapid prototyping with Google AI Studio',
     ],
     eventOrContext: 'Design Engineering & Builder',
     year: '2024 — Present',
@@ -1236,11 +1211,10 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     subtitle: 'Defending product decisions under the stage lights',
     quote: 'Some rooms teach you to think differently. When you have 3 minutes to pitch a 36-hour sprint, clarity is everything.',
     story:
-      'This photo captures pitching on stage at The Industry Discourse (TID 5.0) Hackathon, defending our product architecture with teammates. Beyond TID, I’ve pitched across multiple competitive hackathons—including BuildVerse, UNILAG SERVICOM, and Wetech. When facing judges, investors, and fellow builders with only 3 minutes to communicate complex problem-solving, clarity and conviction under pressure are everything.',
+      'Pitching on stage at TID 5.0 with my teammates. Across BuildVerse, UNILAG SERVICOM and Wetech, I’ve learned that three minutes in front of judges rewards clarity and conviction.',
     reflections: [
-      'Pitched across 10+ hackathons including TID 5.0, BuildVerse & UNILAG SERVICOM',
-      'Honourable Mention at BuildVerse Hackathon · The John Amhanesi Foundation',
-      '1st Runner Up (out of 14 teams) at UNILAG SERVICOM & QAS Innovation',
+      'Pitched at 10+ hackathons',
+      '1st Runner Up at UNILAG and Honourable Mention at BuildVerse',
     ],
     eventOrContext: 'TID 5.0 Hackathon Stage',
     year: '2026',
@@ -1258,11 +1232,10 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     subtitle: 'Demystifying AI, product design, and modern tooling',
     quote: 'Sharing what you know doesn’t just help others—it forces you to articulate why your craft matters.',
     story:
-      'Engaging student developers, designers, and community members at tech gatherings and beginner masterclasses. As an invited speaker at the UX Design Masterclass for Beginners hosted by AfriAI, I share foundational principles of intuitive, user-centered digital experiences across web and mobile platforms.',
+      'I was an invited speaker at AfriAI’s UX Design Masterclass for Beginners, sharing the basics of intuitive, user-centred design for web and mobile.',
     reflections: [
-      'Invited speaker & tutor at UX Design Masterclass for Beginners · AfriAI',
-      'Workshops on clean, purposeful, user-centered product design',
-      'Bridging Industrial Mathematics analytical rigor with UX intuition',
+      'Speaker at AfriAI’s UX masterclass',
+      'Bringing maths-level rigour to UX intuition',
     ],
     eventOrContext: 'UX Design Masterclass · AfriAI',
     year: '2025 — 2026',
@@ -1280,11 +1253,10 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     subtitle: 'Passing the torch to the next cohort of designers',
     quote: 'Watching a student go from struggling with auto-layout to shipping their first verified case study is the most rewarding part of this work.',
     story:
-      'At Forge Academy, I teach live cohorts in UI/UX design, wireframing, and component architecture. Over 10+ students in our first cohort learned to think critically about user pain points, build design systems from scratch, and prepare job-ready portfolios without relying on generic templates.',
+      'At Forge Academy I teach live UI/UX cohorts. My first 10+ students learned to frame real problems, build design systems and ship portfolios that aren’t templates.',
     reflections: [
-      '10+ designers trained and mentored through comprehensive curriculum',
-      'Hands-on portfolio reviews and Figma workflow optimization',
-      'Fostering problem-solving mindset over shallow aesthetic copying',
+      '10+ designers trained and mentored',
+      'Hands-on portfolio reviews',
     ],
     eventOrContext: 'Design Systems & Stage Masterclass',
     year: '2026 — Present',
@@ -1301,11 +1273,10 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     subtitle: 'Building Forge Academy from a vision into a community',
     quote: 'True design education should be accessible, practical, and grounded in real-world shipping.',
     story:
-      'I founded Forge Academy to create the learning environment I wished I had when starting out: no fluff, no outdated theory, but direct access to real design sprints, mentor feedback, and collaborative peer builds. From curriculum design to community operations, every detail is crafted with intention.',
+      'I started Forge Academy to be the place I wished I’d had: no fluff, real sprints, honest feedback. Every part of it, from curriculum to community, is built with intention.',
     reflections: [
-      'Now actively running Cohort 2 with expanding curriculum',
-      'Cultivating a tight-knit community of ambitious West African creators',
-      'Continually evolving modules to include modern AI design engineering',
+      'Now running Cohort 2',
+      'Growing a community of West African creators',
     ],
     eventOrContext: 'Forge Academy Founder',
     year: '2026 — Present',
@@ -1323,11 +1294,10 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     subtitle: 'Patience in the kitchen, strategy at the board',
     quote: 'Great products need balance. Stepping away from the keyboard makes the work sharper.',
     story:
-      'When I’m not designing or coding, you’ll find me cooking (experimenting with seasoning balances and slow simmer recipes), playing board and video games that reward tactical foresight, or engaged in late-night conversations exploring psychology, design philosophy, and human behavior.',
+      'Off the keyboard I cook, play strategy games and get lost in late-night conversations about why people do what they do. All three make me a better designer.',
     reflections: [
-      'Culinary experimentation: treating recipes like iterative design loops',
-      'Strategic gaming: understanding player incentives and emergent systems',
-      'Thoughtful conversations with friends and fellow creators',
+      'Treating recipes like design iterations',
+      'Games as a study in incentives and systems',
     ],
     eventOrContext: 'Culinary Craft · Off-Screen Rituals',
     year: 'Ongoing',
@@ -1345,11 +1315,10 @@ export const BOOK_CHAPTERS: BookChapter[] = [
     subtitle: 'Looking back at the markers, looking forward to the future',
     quote: 'The standard isn’t where you started—it’s how relentlessly you refine.',
     story:
-      'From studying Industrial Mathematics at the University of Lagos to winning competition honours, shipping 10+ hackathon builds, and founding Forge Academy, each milestone is a proof point of disciplined iteration. The next chapter is about scaling impact and building products that touch millions of lives.',
+      'From Industrial Mathematics at UNILAG to competition stages and founding Forge Academy, each milestone is proof of steady iteration. Next: products that reach millions.',
     reflections: [
-      'B.Sc. Industrial Mathematics at University of Lagos (2024–2028 expected)',
-      '10+ Hackathons attended and deployed with zero dropped balls',
-      'Expanding Forge Academy to empower 100+ new product creators',
+      'B.Sc. Industrial Mathematics, UNILAG (2024–2028)',
+      'Growing Forge Academy to 100+ creators',
     ],
     eventOrContext: 'UNILAG QAS & SERVICOM 2026 Stage',
     year: '2024 — Future',

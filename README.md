@@ -30,9 +30,8 @@ Almost everything you'd want to change is in **`src/data/portfolioData.ts`**:
 | Name, email, links, availability, CV path | `PERSONAL_INFO` |
 | Projects and case studies | `PROJECTS` |
 | "What I work on" | `CAPABILITIES` |
-| Playground experiments | `EXPERIMENTS` |
 | Career bricks | `BRICK_COMPANIES` |
-| Résumé experience / education / awards | `EXPERIENCES`, `EDUCATION_LIST`, `AWARDS_LIST` |
+| Résumé experience / education / certificates / awards | `EXPERIENCES`, `EDUCATION_LIST`, `CERTIFICATES`, `AWARDS_LIST` |
 | Testimonials | `TESTIMONIALS` (supports optional `photo` and `link`) |
 | Photo book chapters | `BOOK_CHAPTERS` |
 | Life off the keyboard | `BEYOND_WORK_ITEMS` |
@@ -49,6 +48,27 @@ Almost everything you'd want to change is in **`src/data/portfolioData.ts`**:
 
 If an image is missing, the card shows a designed placeholder poster instead of a broken image.
 
+### Make a project preview animate
+
+Each project's `preview` field controls the self-playing visual on its card and case study:
+
+- `{ kind: 'scroll', src, url }` — one tall full-page screenshot that scrolls by itself in a browser frame.
+- `{ kind: 'slides', frames: [{ src, alt }], framed, url }` — several screens that advance on their own.
+  Set `framed: true` for raw screen captures (draws a browser frame); leave it off for images that already
+  have their own device/browser mockup.
+
+### Visitor notes wall ("Leave your mark")
+
+Notes are stored by the serverless function in `api/notes.ts` using Upstash Redis.
+
+1. In Vercel → your project → Storage, add **Upstash for Redis** (free tier). It sets `KV_REST_API_URL`
+   and `KV_REST_API_TOKEN` automatically.
+2. Optional: add a `NOTES_ADMIN_TOKEN` env var to remove notes:
+   `curl -X DELETE https://uxforger.live/api/notes -H "x-admin-token: <token>" -d '{"id":"<note id>"}'`
+3. Redeploy. Until storage is connected, the wall works in "preview mode" (notes stay on the visitor's device).
+
+Built-in moderation: 140-character limit, no links, 3 notes per minute per visitor.
+
 ### Replace the CV
 
 Overwrite `public/Owoade_Opeyemi_CV.pdf` (or change `cvPdfUrl` / `cvFileName` in `PERSONAL_INFO`).
@@ -62,17 +82,20 @@ src/
   data/portfolioData.ts      all content
   data/imageSizes.ts         generated image dimensions
   components/
-    layout/SiteHeader.tsx    nav, scroll-spy, progress bar, sound + ⌘K buttons
+    layout/SiteHeader.tsx    nav, scroll-spy, progress bar, sound toggle, morphing menu icon
     sections/                Hero, Work, Capabilities, About, Playground, ContactFooter
     ui/                      SectionHeader, Reveal, Toast (+ copy helper), SmartImage
     FullScreenCaseStudy.tsx  case-study overlay (lazy-loaded)
     ResumeModal.tsx          résumé overlay (lazy-loaded)
-    ForgeConsole.tsx         ⌘K / Ctrl+K quick search (lazy-loaded)
+    ProjectPreview.tsx       self-playing project previews (auto-scroll page / slideshow)
+    NotesWall.tsx            "Leave your mark" visitor notes wall
+    FooterBalloons.tsx       poppable balloons in the footer
     InteractivePhotoBook.tsx, CompanyBricks.tsx, TestimonialCarousel.tsx,
-    InteractiveChatPhone.tsx, PlaygroundInteractiveToys.tsx, MascotBuddies.tsx
+    InteractiveChatPhone.tsx, MascotBuddies.tsx
   hooks/                     useFocusTrap, useScrollLock, useScrollSpy, useSoundMuted
   utils/                     motion presets, colour contrast helper, Web Audio sounds
-public/assets/projects       project mockups (WebP)
+api/notes.ts                 Vercel Function for the notes wall
+public/assets/projects       project mockups, screens and full-page captures (WebP)
 public/assets/photos         personal photos (WebP)
 scripts/                     prerender.mjs, generate-image-sizes.py
 source-assets/               original full-size images (not deployed)

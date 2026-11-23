@@ -3,9 +3,10 @@ import { motion } from 'motion/react';
 import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import { ProjectItem } from '../data/portfolioData';
 import { SmartImage } from './ui/SmartImage';
-import { EASE_OUT, REVEAL_VIEWPORT } from '../utils/motion';
+import { EASE_OUT } from '../utils/motion';
 import { readableOn } from '../utils/color';
 import { sizeOf } from '../data/imageSizes';
+import { ProjectPreview } from './ProjectPreview';
 
 interface EditorialProjectCardProps {
   project: ProjectItem;
@@ -19,7 +20,7 @@ const ProjectPoster: React.FC<{ project: ProjectItem }> = ({ project }) => {
   const onAccent = readableOn(accent);
   return (
     <div
-      className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-black/10 sm:rounded-[26px]"
+      className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/10 sm:aspect-[4/3] sm:rounded-[26px]"
       style={{ backgroundColor: accent, color: onAccent }}
     >
       <div
@@ -68,15 +69,11 @@ export const EditorialProjectCard: React.FC<EditorialProjectCardProps> = ({ proj
   const size = sizeOf(project.mockupImage);
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 36 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={REVEAL_VIEWPORT}
-      transition={{ duration: 0.7, ease: EASE_OUT }}
+    <article
       aria-labelledby={`project-${project.id}-title`}
-      className="group/card relative rounded-[32px] border border-[#DDD4C4] bg-card p-5 shadow-soft transition-shadow duration-500 hover:shadow-[0_28px_60px_-18px_rgba(40,30,20,0.22)] sm:rounded-[40px] sm:p-8 lg:p-11 lg:pr-8"
+      className="group/card relative rounded-[28px] border border-[#DDD4C4] bg-card p-4 shadow-[0_-10px_40px_-18px_rgba(40,30,20,0.28),0_24px_50px_-20px_rgba(40,30,20,0.22)] sm:rounded-[40px] sm:p-8 lg:p-10"
     >
-      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-14">
+      <div className="grid grid-cols-1 items-center gap-4 sm:gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Visual */}
         <div className="relative flex w-full items-center justify-center lg:col-span-7">
           <button
@@ -85,7 +82,9 @@ export const EditorialProjectCard: React.FC<EditorialProjectCardProps> = ({ proj
             aria-label={`Open the ${title} case study`}
             className="group/mockup relative w-full max-w-[620px] rounded-2xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 sm:rounded-[26px]"
           >
-            {project.mockupImage ? (
+            {project.preview ? (
+              <ProjectPreview preview={project.preview} title={title} />
+            ) : project.mockupImage ? (
               <span className="relative block overflow-hidden rounded-2xl shadow-[0_20px_45px_rgba(20,15,10,0.16)] transition-shadow duration-500 group-hover/mockup:shadow-[0_28px_55px_rgba(20,15,10,0.24)] sm:rounded-[22px]">
                 <SmartImage
                   src={project.mockupImage}
@@ -121,7 +120,7 @@ export const EditorialProjectCard: React.FC<EditorialProjectCardProps> = ({ proj
 
           <h3
             id={`project-${project.id}-title`}
-            className="mt-1 font-serif text-[2.1rem] font-black leading-[1.05] tracking-tight text-[#1E1915] sm:text-4xl lg:text-5xl"
+            className="mt-0.5 font-serif text-[1.75rem] font-black leading-[1.05] tracking-tight text-[#1E1915] sm:mt-1 sm:text-4xl lg:text-5xl"
           >
             {title}
           </h3>
@@ -134,18 +133,18 @@ export const EditorialProjectCard: React.FC<EditorialProjectCardProps> = ({ proj
             transition={{ duration: 0.7, delay: 0.25, ease: EASE_OUT }}
           />
 
-          <p className="mt-3 font-serif text-base font-bold text-[#322A22] sm:text-lg">
+          <p className="mt-2 font-serif text-[15px] font-bold text-[#322A22] sm:mt-3 sm:text-lg">
             {project.displayCategory || project.subtitle}
           </p>
-          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#4A4037] sm:text-base">
+          <p className="mt-1.5 line-clamp-2 max-w-md text-[13px] leading-relaxed text-[#4A4037] sm:mt-2.5 sm:line-clamp-none sm:text-base">
             {project.editorialSummary || project.shortDescription}
           </p>
 
-          <p className="mt-4 font-mono text-[11px] text-ink-3">
+          <p className="mt-2 hidden font-mono text-[11px] text-ink-3 sm:mt-4 sm:block">
             <span className="font-bold text-ink">Role</span> · {project.myRoleTitle || project.role}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-5">
+          <div className="flex flex-wrap items-center gap-2.5 pt-3 sm:gap-3 sm:pt-5">
             <span className="relative inline-block">
               <span
                 aria-hidden="true"
@@ -158,7 +157,7 @@ export const EditorialProjectCard: React.FC<EditorialProjectCardProps> = ({ proj
               <button
                 type="button"
                 onClick={() => onOpenCaseStudy(project)}
-                className="lift inline-flex items-center gap-2 rounded-full bg-[#241711] px-6 py-3 text-sm font-bold text-[#FAF5ED] shadow-md hover:bg-[#3A241B] hover:shadow-lg sm:px-7 sm:py-3.5"
+                className="lift inline-flex items-center gap-2 rounded-full bg-[#241711] px-5 py-2.5 text-[13px] font-bold text-[#FAF5ED] shadow-md hover:bg-[#3A241B] hover:shadow-lg sm:px-7 sm:py-3.5 sm:text-sm"
               >
                 <span>View case study</span>
                 <ArrowUpRight className="h-4 w-4 text-sun" />
@@ -170,7 +169,7 @@ export const EditorialProjectCard: React.FC<EditorialProjectCardProps> = ({ proj
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="lift inline-flex items-center gap-1.5 rounded-full border border-[#DDD4C4] bg-white px-5 py-3 text-sm font-bold text-[#241711] shadow-2xs hover:border-[#B8AB96] sm:py-3.5"
+                className="lift inline-flex items-center gap-1.5 rounded-full border border-[#DDD4C4] bg-white px-4 py-2.5 text-[13px] font-bold text-[#241711] shadow-2xs hover:border-[#B8AB96] sm:px-5 sm:py-3.5 sm:text-sm"
               >
                 <span>Try it live</span>
                 <ExternalLink className="h-3.5 w-3.5 text-cobalt-ink" />
@@ -180,6 +179,6 @@ export const EditorialProjectCard: React.FC<EditorialProjectCardProps> = ({ proj
           </div>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 };

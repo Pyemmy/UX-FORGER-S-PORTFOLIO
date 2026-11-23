@@ -265,6 +265,33 @@
   animation-delay: var(--d, 0s);
 }
 
+/* Self-scrolling full-page project preview: hold at the top, glide down, hold, return.
+   100cqh = the viewport's height, so the image stops exactly at its bottom edge. */
+.preview-viewport {
+  container-type: size;
+}
+@keyframes preview-scroll {
+  0%,
+  8% {
+    transform: translateY(0);
+  }
+  78%,
+  88% {
+    transform: translateY(calc(-100% + 100cqh));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.preview-scroll {
+  animation: preview-scroll var(--dur, 18s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+.group\/mockup:hover .preview-scroll,
+.preview-paused .preview-scroll {
+  animation-play-state: paused;
+}
+
 /* Ambient loops run on the compositor (CSS), never on the main thread */
 @keyframes buddy-float {
   0%,

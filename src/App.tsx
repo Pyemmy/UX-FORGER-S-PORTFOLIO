@@ -17,10 +17,8 @@ import { InteractiveChatPhone } from './components/InteractiveChatPhone';
 // Overlays are code-split: they load in the background after first paint.
 const loadCaseStudy = () => import('./components/FullScreenCaseStudy');
 const loadResume = () => import('./components/ResumeModal');
-const loadConsole = () => import('./components/ForgeConsole');
 const FullScreenCaseStudy = lazy(() => loadCaseStudy().then((m) => ({ default: m.FullScreenCaseStudy })));
 const ResumeModal = lazy(() => loadResume().then((m) => ({ default: m.ResumeModal })));
-const ForgeConsole = lazy(() => loadConsole().then((m) => ({ default: m.ForgeConsole })));
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,41 +31,26 @@ const projectFromHash = (hash: string) => {
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [isConsoleOpen, setIsConsoleOpen] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   // Keep each overlay mounted after its first use so exit animations can play
-  const [mounted, setMounted] = useState({ caseStudy: false, resume: false, console: false });
+  const [mounted, setMounted] = useState({ caseStudy: false, resume: false });
   const pushedHash = useRef(false);
-  const overlayOpen = Boolean(selectedProject) || isResumeOpen || isConsoleOpen;
+  const overlayOpen = Boolean(selectedProject) || isResumeOpen;
 
   useEffect(() => {
     if (selectedProject) setMounted((m) => (m.caseStudy ? m : { ...m, caseStudy: true }));
     if (isResumeOpen) setMounted((m) => (m.resume ? m : { ...m, resume: true }));
-    if (isConsoleOpen) setMounted((m) => (m.console ? m : { ...m, console: true }));
-  }, [selectedProject, isResumeOpen, isConsoleOpen]);
+  }, [selectedProject, isResumeOpen]);
 
   // Warm the overlay chunks once the page is idle so they open instantly
   useEffect(() => {
     const warm = () => {
       loadCaseStudy();
       loadResume();
-      loadConsole();
     };
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
     if (w.requestIdleCallback) w.requestIdleCallback(warm);
     else window.setTimeout(warm, 1500);
-  }, []);
-
-  // ⌘K / Ctrl+K toggles the command console
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setIsConsoleOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   // Deep links: #work/<slug> opens a case study; browser back closes it
@@ -165,7 +148,7 @@ export default function App() {
 
         {/* Background is inert while an overlay is open: no focus or screen-reader access behind dialogs */}
         <div className="min-h-screen bg-paper text-ink" inert={overlayOpen || undefined}>
-          <SiteHeader onNavigate={navigate} onOpenConsole={() => setIsConsoleOpen(true)} />
+          <SiteHeader onNavigate={navigate} />
 
           <main id="main" tabIndex={-1} className="outline-none">
             <Hero onNavigate={navigate} />
@@ -188,7 +171,7 @@ export default function App() {
               <TestimonialCarousel />
             </section>
 
-            <PlaygroundSection onOpenProject={openProject} />
+            <PlaygroundSection />
 
             <section id="ask" aria-labelledby="ask-title" className="cv-auto mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-24">
               <SectionHeader
@@ -219,15 +202,6 @@ export default function App() {
             />
           )}
           {mounted.resume && <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />}
-          {mounted.console && (
-            <ForgeConsole
-              isOpen={isConsoleOpen}
-              onClose={() => setIsConsoleOpen(false)}
-              onNavigateSection={navigate}
-              onOpenProject={openProject}
-              onOpenResumeModal={() => setIsResumeOpen(true)}
-            />
-          )}
         </Suspense>
       </ToastProvider>
     </MotionConfig>

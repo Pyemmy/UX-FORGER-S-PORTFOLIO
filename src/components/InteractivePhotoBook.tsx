@@ -36,12 +36,22 @@ export const InteractivePhotoBook: React.FC = () => {
   const spreadRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLButtonElement>(null);
   const inView = useInView(rootRef, { amount: 0.3 });
+  // Phones get a full-screen, one-chapter-per-screen reader instead of the two-page spread
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  const mobileReader = isOpen && isMobile;
 
   const chapter = BOOK_CHAPTERS[index];
   const imgSize = sizeOf(chapter.image);
 
-  useScrollLock(isFullscreen);
-  useFocusTrap(spreadRef, isFullscreen, { onEscape: () => setIsFullscreen(false) });
+  useScrollLock(isFullscreen && !isMobile);
+  useFocusTrap(spreadRef, isFullscreen && !isMobile, { onEscape: () => setIsFullscreen(false) });
 
   const open = () => {
     sounds.playPop(0.9);
@@ -67,7 +77,7 @@ export const InteractivePhotoBook: React.FC = () => {
 
   // Arrow keys turn pages while the book is open and on screen (never while typing elsewhere)
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isMobile) return;
     const onKey = (e: KeyboardEvent) => {
       if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (!isFullscreen && !inView) return;
@@ -83,7 +93,7 @@ export const InteractivePhotoBook: React.FC = () => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, isFullscreen, inView, index, goTo, close]);
+  }, [isOpen, isMobile, isFullscreen, inView, index, goTo, close]);
 
   // Swipe to turn on touch screens
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -108,7 +118,7 @@ export const InteractivePhotoBook: React.FC = () => {
       }
     >
       <AnimatePresence mode="wait" initial={false}>
-        {!isOpen ? (
+        {!isOpen || isMobile ? (
           /* ---------------- Closed: hardcover ---------------- */
           <motion.div
             key="cover"
@@ -133,53 +143,53 @@ export const InteractivePhotoBook: React.FC = () => {
               </span>
               <span aria-hidden="true" className="absolute -bottom-2 left-3 right-1 h-3 rounded-b-md border-b border-line bg-[#E8E1D3]" />
 
-              <span className="relative block overflow-hidden rounded-2xl border-[3.5px] border-ink bg-[#1A1D20] p-6 text-paper-2 shadow-[10px_14px_0_#141618] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:shadow-[12px_18px_0_#141618] sm:p-10">
-                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-black/60 via-black/20 to-transparent" />
-                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-6 w-px bg-white/10" />
+              <span className="relative block overflow-hidden rounded-2xl border-[3.5px] border-ink bg-[#FFF6DD] p-6 pl-9 text-ink shadow-[10px_14px_0_#141618] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:shadow-[12px_18px_0_#141618] sm:p-10 sm:pl-14">
+                {/* Cloth spine */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-5 border-r-2 border-ink bg-coral sm:w-8" />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-[0.05]"
-                  style={{ backgroundImage: 'radial-gradient(#FFFFFF 1px, transparent 1px)', backgroundSize: '16px 16px' }}
+                  className="pointer-events-none absolute inset-0 opacity-[0.35]"
+                  style={{ backgroundImage: 'radial-gradient(#E8D9B0 1px, transparent 1px)', backgroundSize: '14px 14px' }}
                 />
 
-                <span className="mb-8 flex items-center justify-between border-b border-white/15 pb-4">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-sun" />
-                    <span className="font-mono text-[11px] uppercase tracking-widest text-white/75">
-                      Editorial monograph · Vol. 01
+                <span className="relative mb-7 flex items-center justify-between gap-3 border-b border-ink/15 pb-4">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-coral" />
+                    <span className="truncate whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-widest text-ink-3">
+                      Vol. 01<span className="hidden sm:inline"> · Editorial monograph</span>
                     </span>
                   </span>
-                  <span className="font-mono text-[11px] text-white/65">{TOTAL} chapters</span>
+                  <span className="shrink-0 whitespace-nowrap font-mono text-[11px] font-semibold text-ink-3">{TOTAL} chapters</span>
                 </span>
 
                 <span className="mb-8 flex flex-col items-center gap-6 text-center sm:flex-row sm:items-start sm:text-left">
                   <img
-                    src="/assets/photos/founder.webp"
+                    src="/assets/photos/avatar.webp"
                     alt=""
                     width={96}
                     height={96}
                     loading="lazy"
                     decoding="async"
-                    className="h-20 w-20 shrink-0 rounded-full border-[2.5px] border-sun object-cover object-top shadow-md ring-4 ring-black/40 sm:h-24 sm:w-24"
+                    className="relative h-20 w-20 shrink-0 rounded-full border-[3px] border-ink object-cover shadow-[3px_3px_0_#141618] sm:h-24 sm:w-24"
                   />
-                  <span className="space-y-2">
-                    <span className="inline-block rounded-full border border-sun/40 bg-sun/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-sun">
+                  <span className="relative space-y-2">
+                    <span className="inline-block rounded-full border border-ink/20 bg-sun px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
                       Interactive photo book
                     </span>
-                    <span className="block font-display text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+                    <span className="block font-display text-2xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
                       THE PERSON BEHIND THE WORK
                     </span>
-                    <span className="block max-w-sm text-sm leading-relaxed text-white/80">
+                    <span className="block max-w-sm text-sm leading-relaxed text-ink-2">
                       A collection of moments, experiences, and everything in between.
                     </span>
                   </span>
                 </span>
 
-                <span className="flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-4 sm:flex-row">
-                  <span className="font-mono text-xs text-white/75">
-                    Curated by <span className="font-bold text-white">Opeyemi</span> · The UX Forger
+                <span className="relative flex flex-col items-center justify-between gap-4 border-t border-ink/15 pt-4 sm:flex-row">
+                  <span className="whitespace-nowrap font-mono text-xs text-ink-3">
+                    Curated by <span className="font-bold text-ink">Opeyemi</span> · The UX Forger
                   </span>
-                  <span className="inline-flex items-center gap-2 rounded-xl bg-sun px-4 py-2 font-mono text-xs font-bold text-ink shadow-md transition-transform group-hover:scale-105">
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border-2 border-ink bg-sun px-4 py-2 font-mono text-xs font-bold text-ink shadow-[3px_3px_0_#141618] transition-transform group-hover:scale-105">
                     <BookOpen className="h-3.5 w-3.5" />
                     Open photo book
                   </span>
@@ -403,6 +413,140 @@ export const InteractivePhotoBook: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      <AnimatePresence>
+        {mobileReader && <MobileReader index={index} onGo={goTo} onClose={close} direction={direction} />}
+      </AnimatePresence>
     </div>
+  );
+};
+
+/** Phone reader: full screen, one chapter per screen, swipe or tap to turn. No scrolling. */
+const MobileReader: React.FC<{
+  index: number;
+  direction: number;
+  onGo: (i: number) => void;
+  onClose: () => void;
+}> = ({ index, direction, onGo, onClose }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useScrollLock(true);
+  useFocusTrap(ref, true, { onEscape: onClose });
+  const ch = BOOK_CHAPTERS[index];
+  const size = sizeOf(ch.image);
+
+  return (
+    <motion.div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Photo book, ${ch.chapterNumber}: ${ch.title}`}
+      initial={{ opacity: 0, y: 40 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 30, transition: { duration: 0.2 } }}
+      transition={SPRING_SOFT}
+      className="fixed inset-0 z-[75] flex h-[100dvh] flex-col bg-[#FFF6DD] text-ink"
+    >
+      <div className="flex shrink-0 items-center justify-between border-b-2 border-ink bg-paper-2 px-4 py-3">
+        <span className="flex items-center gap-2 font-mono text-xs font-bold">
+          <BookOpen className="h-4 w-4 text-coral-ink" aria-hidden="true" />
+          Photo book
+          <span className="text-coral-ink" aria-live="polite">
+            {pad(index + 1)} / {pad(TOTAL)}
+          </span>
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close photo book"
+          className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-white"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+          <motion.article
+            key={ch.id}
+            custom={direction}
+            initial={{ x: direction > 0 ? '100%' : '-100%', rotate: direction > 0 ? 4 : -4, opacity: 0.4 }}
+            animate={{ x: 0, rotate: 0, opacity: 1 }}
+            exit={{ x: direction > 0 ? '-35%' : '35%', opacity: 0, scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 32 }}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.5}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -60 || info.velocity.x < -400) onGo(index + 1);
+              else if (info.offset.x > 60 || info.velocity.x > 400) onGo(index - 1);
+            }}
+            className="absolute inset-0 flex touch-pan-y flex-col gap-3 overflow-y-auto px-4 pb-3 pt-4"
+          >
+            <figure className="relative h-[38dvh] shrink-0 overflow-hidden rounded-2xl border-[2.5px] border-ink bg-ink shadow-[4px_4px_0_#141618]">
+              <img
+                src={ch.image}
+                alt={ch.imageCaption}
+                width={size?.w}
+                height={size?.h}
+                draggable={false}
+                className={`h-full w-full ${ch.imageFit === 'contain' ? 'object-contain' : `object-cover ${ch.imagePosition || 'object-center'}`}`}
+              />
+              {ch.eventOrContext && (
+                <figcaption className="absolute bottom-2 left-2 max-w-[90%] truncate rounded-lg bg-black/80 px-2.5 py-1 font-mono text-[10px] font-bold text-white">
+                  {ch.eventOrContext}
+                </figcaption>
+              )}
+            </figure>
+            <div className="flex items-center justify-between font-mono text-[11px] text-ink-3">
+              <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-ink">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: ch.accentColor }} />
+                {ch.chapterNumber}
+              </span>
+              <span className="whitespace-nowrap">{ch.year}</span>
+            </div>
+            <div>
+              <h4 className="font-display text-2xl font-extrabold leading-tight tracking-tight">{ch.title}</h4>
+              <p className="text-[13px] text-ink-3">{ch.subtitle}</p>
+            </div>
+            <p className="text-[14px] leading-relaxed text-ink-2">{ch.story}</p>
+            <ul className="space-y-1">
+              {ch.reflections.map((r) => (
+                <li key={r} className="flex items-start gap-2 text-[13px] text-ink-2">
+                  <span className="font-bold" style={{ color: ch.accentColor === '#141618' ? '#B2421E' : ch.accentColor }} aria-hidden="true">
+                    →
+                  </span>
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </motion.article>
+        </AnimatePresence>
+      </div>
+
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t-2 border-ink bg-paper-2 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          onClick={() => onGo(index - 1)}
+          disabled={index === 0}
+          aria-label="Previous chapter"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-white disabled:opacity-30"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <span className="flex items-center gap-1.5" aria-hidden="true">
+          {BOOK_CHAPTERS.map((c, i) => (
+            <span key={c.id} className={`h-2 rounded-full bg-ink transition-all duration-300 ${i === index ? 'w-5' : 'w-2 opacity-25'}`} />
+          ))}
+        </span>
+        <button
+          type="button"
+          onClick={() => onGo(index + 1)}
+          disabled={index === TOTAL - 1}
+          aria-label="Next chapter"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-sun disabled:opacity-30"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+      </div>
+    </motion.div>
   );
 };

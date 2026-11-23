@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
-import { ArrowRight, Command, Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
 import { useSoundMuted } from '../../hooks/useSoundMuted';
 import { sounds } from '../../utils/audio';
@@ -10,7 +10,7 @@ export const NAV_LINKS = [
   { id: 'work', label: 'Work', long: 'Selected work', color: '#F4BE24' },
   { id: 'capabilities', label: 'Expertise', long: 'What I work on', color: '#3062F7' },
   { id: 'about', label: 'About', long: 'Story & photo book', color: '#EE5828' },
-  { id: 'playground', label: 'Playground', long: 'Lab & toys', color: '#9B8AF5' },
+  { id: 'playground', label: 'Playground', long: 'Leave a note', color: '#9B8AF5' },
   { id: 'contact', label: 'Contact', long: 'Say hello', color: '#2FA06A' },
 ] as const;
 
@@ -24,15 +24,35 @@ const SPY_TO_NAV: Record<string, string> = {
 
 interface SiteHeaderProps {
   onNavigate: (id: string) => void;
-  onOpenConsole: () => void;
 }
 
-export const SiteHeader: React.FC<SiteHeaderProps> = ({ onNavigate, onOpenConsole }) => {
+/** Three lines that morph into an X: the middle fades away while the outer two rotate and meet. */
+const MenuIcon: React.FC<{ open: boolean }> = ({ open }) => {
+  const t = { type: 'spring', stiffness: 420, damping: 30 } as const;
+  return (
+    <span className="relative block h-4 w-5" aria-hidden="true">
+      <motion.span
+        className="absolute left-0 top-0 h-[2px] w-5 rounded-full bg-ink"
+        animate={open ? { y: 7, rotate: 45 } : { y: 0, rotate: 0 }}
+        transition={t}
+      />
+      <motion.span
+        className="absolute left-0 top-[7px] h-[2px] w-5 rounded-full bg-ink"
+        animate={open ? { opacity: 0, scaleX: 0.2 } : { opacity: 1, scaleX: 1 }}
+        transition={{ duration: 0.18 }}
+      />
+      <motion.span
+        className="absolute left-0 top-[14px] h-[2px] w-5 rounded-full bg-ink"
+        animate={open ? { y: -7, rotate: -45 } : { y: 0, rotate: 0 }}
+        transition={t}
+      />
+    </span>
+  );
+};
+
+export const SiteHeader: React.FC<SiteHeaderProps> = ({ onNavigate }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  // Detected after mount so pre-rendered HTML and the first client render match
-  const [isMac, setIsMac] = useState(false);
-  useEffect(() => setIsMac(/Mac|iPhone|iPad/.test(navigator.userAgent)), []);
   const muted = useSoundMuted();
   const spy = useScrollSpy(SPY_IDS);
   const activeNav = spy ? (SPY_TO_NAV[spy] ?? spy) : null;
@@ -147,17 +167,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onNavigate, onOpenConsol
               {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             </button>
 
-            <button
-              type="button"
-              onClick={onOpenConsole}
-              aria-label="Open quick search"
-              aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
-              className="hidden h-9 items-center gap-1 rounded-full border border-line bg-white/70 px-2.5 font-mono text-[11px] font-semibold text-ink-3 transition-colors hover:border-ink/30 hover:text-ink sm:flex"
-            >
-              {isMac ? <Command className="h-3 w-3" /> : <span>Ctrl</span>}
-              <span>K</span>
-            </button>
-
             <a
               href="#contact"
               onClick={(e) => go(e, 'contact')}
@@ -175,17 +184,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onNavigate, onOpenConsol
               aria-controls="mobile-menu"
               className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-black/5 md:hidden"
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={menuOpen ? 'close' : 'open'}
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-                </motion.span>
-              </AnimatePresence>
+              <MenuIcon open={menuOpen} />
             </button>
           </div>
         </motion.div>
@@ -224,19 +223,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onNavigate, onOpenConsol
                     </a>
                   </motion.li>
                 ))}
-                <li className="mt-1 border-t border-line-soft pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onOpenConsole();
-                    }}
-                    className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-left transition-colors hover:bg-paper-3"
-                  >
-                    <span className="font-display text-base font-bold text-ink">Quick search</span>
-                    <span className="font-mono text-[11px] text-muted">Projects, CV, links</span>
-                  </button>
-                </li>
               </ul>
             </motion.nav>
           )}

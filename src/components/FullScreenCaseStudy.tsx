@@ -1,24 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Award,
-  CheckCircle2,
-  ExternalLink,
-  Layers,
-  Share2,
-  Sparkles,
-  TrendingUp,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award, Check, ExternalLink, Share2, X } from 'lucide-react';
 import { PROJECTS, ProjectItem } from '../data/portfolioData';
 import { sizeOf } from '../data/imageSizes';
 import { useScrollLock } from '../hooks/useScrollLock';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useToast } from './ui/Toast';
 import { SmartImage } from './ui/SmartImage';
+import { ProjectPreview } from './ProjectPreview';
 import { EASE_OUT, REVEAL_VIEWPORT } from '../utils/motion';
 
 interface FullScreenCaseStudyProps {
@@ -28,24 +17,30 @@ interface FullScreenCaseStudyProps {
   onInquire: () => void;
 }
 
-const Block: React.FC<{ children: React.ReactNode; className?: string; as?: 'section' | 'div' }> = ({
-  children,
-  className,
-  as = 'section',
-}) => {
-  const Component = motion[as];
-  return (
-    <Component
-      className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={REVEAL_VIEWPORT}
-      transition={{ duration: 0.6, ease: EASE_OUT }}
-    >
-      {children}
-    </Component>
-  );
-};
+/** Scroll-revealed block inside the overlay. */
+const Block: React.FC<{ children: React.ReactNode; className?: string; id?: string }> = ({ children, className, id }) => (
+  <motion.section
+    id={id}
+    className={className}
+    initial={{ opacity: 0, y: 24 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={REVEAL_VIEWPORT}
+    transition={{ duration: 0.6, ease: EASE_OUT }}
+  >
+    {children}
+  </motion.section>
+);
+
+/** Numbered chapter heading used for every section of the story. */
+const Chapter: React.FC<{ n: string; title: string; kicker?: string }> = ({ n, title, kicker }) => (
+  <div className="mb-6 flex items-baseline gap-4 border-b border-line pb-4">
+    <span className="font-serif text-2xl font-black text-rust sm:text-3xl">{n}</span>
+    <div>
+      {kicker && <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-3">{kicker}</p>}
+      <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{title}</h2>
+    </div>
+  </div>
+);
 
 const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: ProjectItem }> = ({
   project,
@@ -63,7 +58,6 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
   const { scrollYProgress } = useScroll({ container: scrollRef });
   const progress = useSpring(scrollYProgress, { stiffness: 240, damping: 34, restDelta: 0.001 });
 
-  // New project → back to the top of the overlay
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [project.id]);
@@ -71,8 +65,14 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
   const idx = PROJECTS.findIndex((p) => p.id === project.id);
   const prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
-  const heroSize = sizeOf(project.mockupImage);
   const title = project.displayTitle || project.title;
+  const heroSize = sizeOf(project.mockupImage);
+  const screens = project.gallery ?? [];
+  const award = project.awardOrBadge?.replace(/^[^\w₦]+/u, '');
+
+  const firstPara = (text: string) => text.split(/(?<=\.)\s+/).slice(0, 2).join(' ');
+  let chapter = 0;
+  const nextN = () => String(++chapter).padStart(2, '0');
 
   return (
     <motion.div
@@ -84,34 +84,33 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 30, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
       transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-      className="fixed inset-0 z-[80] flex flex-col overflow-y-auto overscroll-contain bg-night text-night-text"
+      className="fixed inset-0 z-[80] flex flex-col overflow-y-auto overscroll-contain bg-paper text-ink"
     >
       <motion.div
         aria-hidden="true"
-        className="fixed inset-x-0 top-0 z-[85] h-1 origin-left bg-teal"
+        className="fixed inset-x-0 top-0 z-[85] h-1 origin-left bg-gradient-to-r from-sun via-coral to-cobalt"
         style={{ scaleX: progress }}
       />
 
-      <header className="sticky top-0 z-[82] flex items-center justify-between gap-3 border-b border-white/[0.08] bg-night/95 px-4 py-3 backdrop-blur-md sm:px-8">
+      <header className="sticky top-0 z-[82] flex items-center justify-between gap-3 border-b border-line bg-paper/90 px-3 py-2.5 backdrop-blur-md sm:px-8 sm:py-3">
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-2 py-1.5 font-mono text-xs font-medium text-night-muted transition-colors hover:bg-white/5 hover:text-white sm:px-3"
+          className="inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-xs font-semibold text-ink-3 transition-colors hover:bg-black/5 hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>
             Back<span className="hidden sm:inline"> to portfolio</span>
           </span>
         </button>
-
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => copy(`${window.location.origin}/#work/${project.slug}`, 'Link to this case study copied')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 font-mono text-xs text-night-muted transition-colors hover:bg-white/5 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 font-mono text-xs text-ink-3 transition-colors hover:text-ink"
           >
             <Share2 className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Share link</span>
+            <span className="hidden sm:inline">Share</span>
             <span className="sr-only sm:hidden">Copy link to this case study</span>
           </button>
           {project.liveUrl && (
@@ -119,13 +118,9 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-ink px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-[#0F6449] sm:px-3.5"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-3.5 py-1.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-cobalt"
             >
-              <span>
-                <span className="hidden sm:inline">Launch </span>
-                <span className="sm:hidden">Live </span>
-                <span className="hidden sm:inline">app</span>
-              </span>
+              Live<span className="hidden sm:inline"> site</span>
               <ExternalLink className="h-3.5 w-3.5" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>
@@ -135,7 +130,7 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
             type="button"
             onClick={onClose}
             aria-label="Close case study"
-            className="rounded-lg p-1.5 text-night-muted transition-colors hover:bg-white/10 hover:text-white"
+            className="rounded-full p-1.5 text-ink-3 transition-colors hover:bg-black/5 hover:text-ink"
           >
             <X className="h-5 w-5" />
           </button>
@@ -149,280 +144,259 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -12, transition: { duration: 0.18 } }}
           transition={{ duration: 0.45, ease: EASE_OUT }}
-          className="mx-auto w-full max-w-4xl flex-1 space-y-14 px-4 py-10 sm:space-y-16 sm:px-8 sm:py-16"
+          className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-8 sm:px-8 sm:pt-14"
         >
-          {/* Header */}
-          <section className="space-y-6">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-night-muted">
-              <span className="rounded border border-white/10 bg-white/5 px-2.5 py-0.5 font-semibold text-teal">
-                {project.category}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{project.year}</span>
-              <span aria-hidden="true">·</span>
-              <span>{project.clientOrOrg}</span>
-              {project.buildDuration && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-lime">{project.buildDuration}</span>
-                </>
-              )}
-            </div>
-
-            {project.awardOrBadge && (
-              <p className="inline-flex items-center gap-2 rounded-md border border-[#F26522]/30 bg-[#F26522]/10 px-3 py-1 font-mono text-xs font-semibold text-[#FF8A4C]">
-                <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                {project.awardOrBadge.replace(/^[^\w₦]+/u, '')}
+          {/* ---------- Hero ---------- */}
+          <section className="mx-auto max-w-3xl text-center">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ink-3">
+              {project.category} · {project.year}
+            </p>
+            <h1 id="case-study-title" className="mt-3 font-serif text-5xl font-black leading-[1.02] tracking-tight text-[#1E1915] sm:text-7xl">
+              {title}
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-2 sm:text-xl">
+              {project.editorialSummary || project.subtitle}
+            </p>
+            {award && (
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-sun/60 bg-sun/20 px-3.5 py-1.5 font-mono text-xs font-bold text-ink">
+                <Award className="h-3.5 w-3.5 text-rust" aria-hidden="true" />
+                {award}
               </p>
-            )}
-
-            <div>
-              <p className="mb-2 font-mono text-sm font-semibold text-night-faint">{title}</p>
-              <h1
-                id="case-study-title"
-                className="font-display text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
-              >
-                {project.title}
-              </h1>
-            </div>
-            <p className="font-sans text-lg leading-relaxed text-night-muted sm:text-xl">{project.subtitle}</p>
-
-            <dl className="grid grid-cols-2 gap-4 border-t border-white/10 pt-6 text-xs sm:grid-cols-4">
-              {[
-                ['My role', project.role],
-                ['Timeline', project.buildDuration || project.year],
-                ['Client / context', project.clientOrOrg],
-                ['Stack', project.technologies.slice(0, 3).join(', ')],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt className="mb-1 font-mono uppercase tracking-wider text-night-faint">{label}</dt>
-                  <dd className="font-medium text-white">{value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {project.mockupImage && (
-              <motion.div
-                initial={{ opacity: 0, y: 30, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.15 }}
-                className="pt-4"
-              >
-                <SmartImage
-                  src={project.mockupImage}
-                  alt={`${title} interface`}
-                  loading="eager"
-                  width={heroSize?.w}
-                  height={heroSize?.h}
-                  className="h-auto w-full rounded-2xl object-contain drop-shadow-[0_25px_50px_rgba(0,0,0,0.45)]"
-                />
-              </motion.div>
             )}
           </section>
 
-          {/* Metrics */}
-          {project.metrics.length > 0 && (
-            <Block className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {project.metrics.map((m) => (
-                <div key={m.label} className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-night-2 p-5">
-                  <div className="mb-1 font-display text-3xl font-bold text-white sm:text-4xl">{m.value}</div>
-                  <div className="font-mono text-xs text-night-muted">{m.label}</div>
-                  <div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-16 w-16 rounded-bl-full bg-teal/5" />
-                </div>
-              ))}
-            </Block>
-          )}
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.15 }}
+            className="mx-auto mt-10 max-w-4xl"
+          >
+            {project.preview ? (
+              <ProjectPreview preview={project.preview} title={title} />
+            ) : project.mockupImage ? (
+              <SmartImage
+                src={project.mockupImage}
+                alt={`${title} interface`}
+                loading="eager"
+                width={heroSize?.w}
+                height={heroSize?.h}
+                className="h-auto w-full rounded-2xl shadow-[0_24px_50px_-20px_rgba(40,30,20,0.35)]"
+              />
+            ) : null}
+          </motion.div>
 
-          {/* Problem / solution on warm paper */}
-          <Block className="warm-paper-surface space-y-8 rounded-2xl border border-[#E5E0D5] p-6 text-ink shadow-xl sm:p-10">
-            <div className="flex items-center justify-between border-b border-[#D8D2C5] pb-4">
-              <div>
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-teal-ink">The brief</span>
-                <h2 className="mt-0.5 font-display text-2xl font-bold text-ink">Problem &amp; design solution</h2>
-              </div>
-              <span className="rounded bg-black/5 px-2.5 py-1 font-mono text-xs font-semibold text-ink-3">01 · Strategy</span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-              <div className="space-y-3">
-                <h3 className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#B91C1C]">
-                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
-                  The challenge
-                </h3>
-                <p className="text-[15px] leading-relaxed text-ink-2">{project.problem}</p>
-              </div>
-              <div className="space-y-3">
-                <h3 className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#047857]">
-                  <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                  The solution
-                </h3>
-                <p className="text-[15px] leading-relaxed text-ink-2">{project.solution}</p>
-              </div>
-            </div>
-
-            {Boolean(project.constraints?.length || project.tradeoffs?.length) && (
-              <div className="grid grid-cols-1 gap-6 border-t border-[#D8D2C5] pt-6 md:grid-cols-2">
-                {project.constraints && project.constraints.length > 0 && (
-                  <div>
-                    <h4 className="mb-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ink-3">Constraints</h4>
-                    <ul className="space-y-2">
-                      {project.constraints.map((c) => (
-                        <li key={c} className="flex items-start gap-2 text-sm text-ink-2">
-                          <span className="font-mono font-bold text-teal-ink" aria-hidden="true">/</span>
-                          <span>{c}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {project.tradeoffs && project.tradeoffs.length > 0 && (
-                  <div>
-                    <h4 className="mb-2.5 font-mono text-xs font-bold uppercase tracking-wider text-ink-3">
-                      Key decisions &amp; trade-offs
-                    </h4>
-                    <ul className="space-y-2">
-                      {project.tradeoffs.map((t) => (
-                        <li key={t} className="flex items-start gap-2 text-sm text-ink-2">
-                          <span className="font-mono font-bold text-rust" aria-hidden="true">→</span>
-                          <span>{t}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </Block>
-
-          {/* Narrative */}
-          {project.caseStudySections && project.caseStudySections.length > 0 && (
-            <div className="space-y-6">
-              {project.caseStudySections.map((sec, i) => (
-                <Block key={sec.title} className="space-y-4 rounded-xl border border-white/[0.08] bg-night-2 p-6 sm:p-8">
-                  <div className="flex items-start justify-between gap-4">
-                    <h2 className="font-display text-xl font-bold text-white sm:text-2xl">{sec.title}</h2>
-                    <span className="shrink-0 pt-1.5 font-mono text-xs text-night-faint">Phase {i + 1}</span>
-                  </div>
-                  {sec.subtitle && <p className="font-mono text-sm text-teal">{sec.subtitle}</p>}
-                  <div className="space-y-3 pt-1 text-[15px] leading-relaxed text-[#C3C9D2]">
-                    {sec.content.map((p) => (
-                      <p key={p.slice(0, 40)}>{p}</p>
-                    ))}
-                  </div>
-                  {sec.takeaways && sec.takeaways.length > 0 && (
-                    <div className="mt-4 space-y-2 rounded-lg border border-white/[0.06] bg-black/30 p-4">
-                      <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-lime">Key findings</h3>
-                      <ul className="space-y-1.5">
-                        {sec.takeaways.map((t) => (
-                          <li key={t} className="flex items-start gap-2 text-sm text-[#D1D5DB]">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" aria-hidden="true" />
-                            <span>{t}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </Block>
-              ))}
-            </div>
-          )}
-
-          {/* Gallery */}
-          {project.gallery && project.gallery.length > 0 && (
-            <Block className="space-y-4">
-              <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-white">More screens</h2>
-              <div className={`grid gap-4 ${project.gallery.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-                {project.gallery.map((img) => {
-                  const size = sizeOf(img.src);
-                  return (
-                    <figure key={img.src} className="overflow-hidden rounded-xl border border-white/[0.08] bg-night-2">
-                      <SmartImage
-                        src={img.src}
-                        alt={img.alt}
-                        width={size?.w}
-                        height={size?.h}
-                        className="h-auto w-full"
-                      />
-                      <figcaption className="px-4 py-3 font-mono text-xs text-night-muted">{img.alt}</figcaption>
-                    </figure>
-                  );
-                })}
-              </div>
-            </Block>
-          )}
-
-          {/* Deliverables */}
-          <Block className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="space-y-3 rounded-xl border border-white/[0.08] bg-night-2 p-6">
-              <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wider text-night-text">
-                <Layers className="h-4 w-4 text-teal" aria-hidden="true" />
-                Delivered
-              </h2>
-              <ul className="space-y-2.5 pt-2">
-                {project.deliverables.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-night-muted">
-                    <span className="font-mono text-teal" aria-hidden="true">—</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="space-y-3 rounded-xl border border-white/[0.08] bg-night-2 p-6">
-              <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wider text-night-text">
-                <Sparkles className="h-4 w-4 text-lime" aria-hidden="true" />
-                Interface &amp; UX details
-              </h2>
-              <ul className="space-y-2.5 pt-2">
-                {project.wireframeHighlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-night-muted">
-                    <span className="font-mono text-lime" aria-hidden="true">·</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Block>
-
-          {/* CTA */}
-          <Block className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-white/10 bg-gradient-to-br from-night-2 to-night p-6 sm:flex-row sm:items-center sm:p-8">
-            <div>
-              <h2 className="font-display text-xl font-bold text-white">Building something similar?</h2>
-              <p className="mt-1 text-sm text-night-muted">Let&apos;s talk strategy, UX flows and engineering execution.</p>
-            </div>
-            <button
-              type="button"
-              onClick={onInquire}
-              className="lift inline-flex shrink-0 items-center gap-2 rounded-full bg-sun px-5 py-3 font-display text-sm font-bold text-ink hover:bg-[#FFD24D]"
-            >
-              Start a conversation
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </Block>
-
-          {/* Prev / next */}
-          <nav aria-label="More case studies" className="grid grid-cols-2 gap-3 border-t border-white/10 pt-8 sm:gap-4">
+          {/* Meta strip */}
+          <dl className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line text-sm sm:grid-cols-4">
             {[
-              { p: prev, label: 'Previous', dir: -1 },
-              { p: next, label: 'Next', dir: 1 },
-            ].map(({ p, label, dir }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => onNavigateProject(p)}
-                className={`group flex flex-col gap-1 rounded-xl border border-white/[0.08] bg-night-2 p-4 transition-colors hover:border-white/20 hover:bg-[#1C2029] sm:p-5 ${
-                  dir > 0 ? 'items-end text-right' : 'items-start text-left'
-                }`}
-              >
-                <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-night-faint">
-                  {dir < 0 && <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />}
-                  {label}
-                  {dir > 0 && <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />}
-                </span>
-                <span className="font-display text-base font-bold text-white sm:text-lg">{p.displayTitle || p.title}</span>
-                <span className="hidden text-xs text-night-muted sm:block">{p.displayCategory || p.subtitle}</span>
-              </button>
+              ['Role', project.role],
+              ['Timeline', project.buildDuration || project.year],
+              ['Context', project.clientOrOrg],
+              ['Tools', project.technologies.slice(0, 3).join(', ')],
+            ].map(([label, value]) => (
+              <div key={label} className="bg-white p-4">
+                <dt className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-3">{label}</dt>
+                <dd className="mt-1 font-medium leading-snug text-ink">{value}</dd>
+              </div>
             ))}
-          </nav>
+          </dl>
+
+          <div className="mx-auto mt-16 max-w-4xl space-y-16 sm:mt-20 sm:space-y-24">
+            {/* ---------- At a glance ---------- */}
+            <Block>
+              <h2 className="sr-only">At a glance</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                {[
+                  { label: 'The problem', text: firstPara(project.problem), color: '#B2421E' },
+                  { label: 'What I did', text: firstPara(project.solution), color: '#2D5DEA' },
+                  {
+                    label: 'The outcome',
+                    text: project.metrics.map((m) => `${m.value} ${m.label.toLowerCase()}`).join(' · '),
+                    color: '#23784F',
+                  },
+                ].map((c) => (
+                  <div key={c.label} className="rounded-2xl border border-line bg-white p-5">
+                    <p className="mb-2 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider" style={{ color: c.color }}>
+                      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: c.color }} aria-hidden="true" />
+                      {c.label}
+                    </p>
+                    <p className="text-[15px] leading-relaxed text-ink-2">{c.text}</p>
+                  </div>
+                ))}
+              </div>
+            </Block>
+
+            {/* ---------- The problem ---------- */}
+            <Block>
+              <Chapter n={nextN()} kicker="Why this mattered" title="The problem" />
+              <p className="max-w-3xl text-lg leading-relaxed text-ink-2">{project.problem}</p>
+              {project.constraints && project.constraints.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-ink-3">Constraints</h3>
+                  <ul className="flex flex-wrap gap-2">
+                    {project.constraints.map((c) => (
+                      <li key={c} className="rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-ink-2">
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </Block>
+
+            {/* ---------- Approach ---------- */}
+            <Block>
+              <Chapter n={nextN()} kicker="Process" title="How I approached it" />
+              <p className="max-w-3xl text-lg leading-relaxed text-ink-2">{project.solution}</p>
+              {project.caseStudySections && project.caseStudySections.length > 0 && (
+                <ol className="mt-8 space-y-6">
+                  {project.caseStudySections.map((sec, i) => (
+                    <li key={sec.title} className="grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-[120px_1fr] sm:p-7">
+                      <span className="font-mono text-xs font-bold uppercase tracking-wider text-rust">Step {i + 1}</span>
+                      <div>
+                        <h3 className="font-display text-xl font-bold text-ink">{sec.title.replace(/^\d+\.\s*/, '')}</h3>
+                        {sec.subtitle && <p className="mt-0.5 text-sm font-medium text-ink-3">{sec.subtitle}</p>}
+                        <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
+                          {sec.content.map((p) => (
+                            <p key={p.slice(0, 40)}>{p}</p>
+                          ))}
+                        </div>
+                        {sec.takeaways && sec.takeaways.length > 0 && (
+                          <ul className="mt-4 space-y-1.5 rounded-xl bg-paper-2 p-4">
+                            {sec.takeaways.map((t) => (
+                              <li key={t} className="flex items-start gap-2 text-sm text-ink-2">
+                                <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint-ink" strokeWidth={3} aria-hidden="true" />
+                                {t}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Block>
+
+            {/* ---------- Decisions ---------- */}
+            {project.tradeoffs && project.tradeoffs.length > 0 && (
+              <Block>
+                <Chapter n={nextN()} kicker="Trade-offs" title="Key decisions" />
+                <ul className="grid gap-4 sm:grid-cols-2">
+                  {project.tradeoffs.map((t, i) => (
+                    <li key={t} className="rounded-2xl border-2 border-ink bg-white p-5 shadow-brutal-sm">
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-rust">Decision {i + 1}</p>
+                      <p className="mt-2 text-[15px] leading-relaxed text-ink">{t}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Block>
+            )}
+
+            {/* ---------- Screens: images only ---------- */}
+            {screens.length > 0 && (
+              <Block>
+                <Chapter n={nextN()} kicker="See it" title="The screens" />
+                <div className="space-y-8">
+                  {screens.map((img) => {
+                    const size = sizeOf(img.src);
+                    const tall = size ? size.h > size.w * 1.4 : false;
+                    return (
+                      <figure key={img.src}>
+                        <div
+                          className={`overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_50px_-24px_rgba(40,30,20,0.35)] ${
+                            tall ? 'max-h-[80vh] overflow-y-auto overscroll-contain' : ''
+                          }`}
+                        >
+                          <SmartImage src={img.src} alt={img.alt} width={size?.w} height={size?.h} className="h-auto w-full" />
+                        </div>
+                        <figcaption className="mt-3 text-center text-sm text-ink-3">{img.alt}</figcaption>
+                      </figure>
+                    );
+                  })}
+                </div>
+              </Block>
+            )}
+
+            {/* ---------- Outcome ---------- */}
+            <Block>
+              <Chapter n={nextN()} kicker="Results" title="Outcome" />
+              {project.metrics.length > 0 && (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  {project.metrics.map((m) => (
+                    <div key={m.label} className="rounded-2xl bg-white p-5 ring-1 ring-line">
+                      <div className="font-display text-3xl font-extrabold text-ink sm:text-4xl">{m.value}</div>
+                      <div className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-3">{m.label}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="mt-8 grid gap-6 sm:grid-cols-2">
+                <div>
+                  <h3 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-ink-3">What I delivered</h3>
+                  <ul className="space-y-2">
+                    {project.deliverables.map((d) => (
+                      <li key={d} className="flex items-start gap-2 text-[15px] text-ink-2">
+                        <Check className="mt-1 h-4 w-4 shrink-0 text-mint-ink" strokeWidth={3} aria-hidden="true" />
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="mb-3 font-mono text-[11px] font-bold uppercase tracking-wider text-ink-3">Interface details</h3>
+                  <ul className="space-y-2">
+                    {project.wireframeHighlights.map((d) => (
+                      <li key={d} className="flex items-start gap-2 text-[15px] text-ink-2">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-coral" aria-hidden="true" />
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </Block>
+
+            {/* ---------- CTA ---------- */}
+            <Block className="flex flex-col items-start justify-between gap-5 rounded-3xl border-[3px] border-ink bg-[#FFCC33] p-6 shadow-[6px_6px_0_#141618] sm:flex-row sm:items-center sm:p-8">
+              <div>
+                <h2 className="font-display text-2xl font-extrabold text-ink">Building something similar?</h2>
+                <p className="mt-1 text-sm text-ink-2">Let&apos;s talk strategy, UX flows and engineering execution.</p>
+              </div>
+              <button
+                type="button"
+                onClick={onInquire}
+                className="btn-brutal inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 font-display text-sm font-bold text-ink"
+              >
+                Start a conversation
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </Block>
+
+            {/* ---------- Prev / next ---------- */}
+            <nav aria-label="More case studies" className="grid grid-cols-2 gap-3 border-t border-line pt-8 sm:gap-4">
+              {[
+                { p: prev, label: 'Previous', dir: -1 },
+                { p: next, label: 'Next', dir: 1 },
+              ].map(({ p, label, dir }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => onNavigateProject(p)}
+                  className={`lift group flex flex-col gap-1 rounded-2xl border border-line bg-white p-4 hover:border-ink/25 sm:p-5 ${
+                    dir > 0 ? 'items-end text-right' : 'items-start text-left'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-3">
+                    {dir < 0 && <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />}
+                    {label}
+                    {dir > 0 && <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />}
+                  </span>
+                  <span className="font-serif text-lg font-black text-[#1E1915] sm:text-2xl">{p.displayTitle || p.title}</span>
+                  <span className="hidden text-xs text-ink-3 sm:block">{p.displayCategory || p.subtitle}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
         </motion.main>
       </AnimatePresence>
     </motion.div>

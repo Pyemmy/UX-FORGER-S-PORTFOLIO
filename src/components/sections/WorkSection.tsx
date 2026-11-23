@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import React, { useMemo, useRef, useState } from 'react';
+import { motion, MotionValue, useScroll, useTransform } from 'motion/react';
 import { PROJECTS, ProjectItem } from '../../data/portfolioData';
 import { EditorialProjectCard } from '../EditorialProjectCard';
 import { SectionHeader } from '../ui/SectionHeader';
@@ -13,6 +13,26 @@ const FILTERS: { id: Filter; label: string; activeClass: string }[] = [
   { id: 'Shipped AI Build', label: '⚡ Shipped AI builds', activeClass: 'bg-rust text-white' },
   { id: 'Product Case Study', label: '📐 Product case studies', activeClass: 'bg-mint-ink text-white' },
 ];
+
+/** One sticky layer of the stack. Earlier cards shrink back as later ones cover them. */
+const StackItem: React.FC<{
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  children: React.ReactNode;
+}> = ({ index, total, progress, children }) => {
+  const targetScale = Math.max(0.86, 1 - (total - 1 - index) * 0.03);
+  const scale = useTransform(progress, [index / total, 1], [1, targetScale]);
+  const isLast = index === total - 1;
+  return (
+    <div
+      className={`sticky ${isLast ? '' : 'pb-[14vh] sm:pb-[18vh]'}`}
+      style={{ top: `calc(var(--stack-top) + ${Math.min(index, 8) * 10}px)` }}
+    >
+      <motion.div style={{ scale, transformOrigin: 'top center' }}>{children}</motion.div>
+    </div>
+  );
+};
 
 interface WorkSectionProps {
   onOpenProject: (project: ProjectItem) => void;
@@ -31,9 +51,11 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenProject }) => {
   );
 
   const projects = filter === 'ALL' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+  const listRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start start', 'end end'] });
 
   return (
-    <section id="work" aria-labelledby="work-title" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+    <section id="work" aria-labelledby="work-title" className="mx-auto max-w-6xl px-4 py-16 [--stack-top:76px] sm:px-6 sm:py-24 sm:[--stack-top:96px]">
       <SectionHeader
         id="work-title"
         accent="#F4BE24"
@@ -78,23 +100,22 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenProject }) => {
         })}
       </div>
 
-      <div className="space-y-10 sm:space-y-16 lg:space-y-20">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {projects.map((project, idx) => (
-            <motion.div
-              key={project.id}
-              layout="position"
-              initial={{ opacity: 0, y: 30, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.2 } }}
-              transition={{ duration: 0.5, ease: EASE_OUT }}
-              className={idx > 0 ? 'cv-card' : undefined}
-            >
-              <EditorialProjectCard project={project} index={idx} onOpenCaseStudy={onOpenProject} />
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+      {/* Stacked cards: each one pins under the header and the next slides over it.
+          The section only ends after the last card, so every project gets seen. */}
+      <motion.div
+        key={filter}
+        ref={listRef}
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: EASE_OUT }}
+        className="relative"
+      >
+        {projects.map((project, idx) => (
+          <StackItem key={project.id} index={idx} total={projects.length} progress={scrollYProgress}>
+            <EditorialProjectCard project={project} index={idx} onOpenCaseStudy={onOpenProject} />
+          </StackItem>
+        ))}
+      </motion.div>
     </section>
   );
 };
