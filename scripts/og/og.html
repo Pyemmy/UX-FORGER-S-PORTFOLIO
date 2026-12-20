@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Brico; src: url(../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2); font-weight: 200 800; }
+  @font-face { font-family: Jakarta; src: url(../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2); font-weight: 200 800; }
+  @font-face { font-family: Plex; src: url(../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2); font-weight: 600; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body { background: #F0EBE1; font-family: Jakarta; color: #141618; position: relative; overflow: hidden; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(#DCD3C2 1.4px, transparent 1.4px); background-size: 22px 22px; opacity: .7; }
+  .photo { position: absolute; left: 70px; top: 78px; width: 360px; height: 474px; border: 4px solid #141618; border-radius: 34px; overflow: hidden; box-shadow: 12px 12px 0 #141618; transform: rotate(-3deg); background: #ddd; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+  .tag { position: absolute; left: 196px; top: 500px; z-index: 2; transform: rotate(4deg); background: #F4BE24; border: 3px solid #141618; border-radius: 16px; padding: 10px 16px; font: 600 17px Plex; box-shadow: 5px 5px 0 #141618; }
+  .right { position: absolute; left: 500px; top: 72px; right: 60px; }
+  h1 { font-family: Brico; font-weight: 800; font-size: 104px; line-height: .86; letter-spacing: -0.055em; }
+  h1 .forge { display: inline-block; background: #EE5828; color: #fff; border-radius: 22px; padding: 2px 18px 10px; transform: rotate(-2deg); box-shadow: 6px 6px 0 #141618; margin-top: 10px; }
+  .name { margin-top: 34px; font-family: Brico; font-weight: 700; font-size: 34px; letter-spacing: -0.02em; }
+  .role { margin-top: 6px; font-size: 22px; color: #3F3F46; }
+  .shots { position: absolute; left: 500px; bottom: 44px; display: flex; gap: 16px; }
+  .shot { width: 190px; height: 143px; border-radius: 16px; border: 3px solid #141618; overflow: hidden; box-shadow: 5px 5px 0 #141618; }
+  .shot:nth-child(1) { transform: rotate(-3deg); }
+  .shot:nth-child(2) { transform: rotate(2deg) translateY(-8px); }
+  .shot:nth-child(3) { transform: rotate(-1.5deg); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; }
+  .url { position: absolute; right: 60px; bottom: 48px; font: 600 18px Plex; color: #3F3F46; writing-mode: vertical-rl; transform: rotate(180deg); }
+</style>
+</head>
+<body>
+  <div class="dots"></div>
+  <div class="photo"><img src="../../public/assets/photos/portrait.webp" /></div>
+  <div class="tag">Product Designer ✦ Lagos</div>
+  <div class="right">
+    <h1>The UX<br /><span class="forge">Forger</span></h1>
+    <p class="name">Owoade Opeyemi</p>
+    <p class="role">I design products and I ship them.</p>
+  </div>
+  <div class="shots">
+    <div class="shot"><img src="../../public/assets/projects/videos/maison-ozo-thumb.webp" /></div>
+    <div class="shot"><img src="../../public/assets/projects/videos/pocketa-thumb.webp" /></div>
+    <div class="shot"><img src="../../public/assets/projects/videos/forge-ai-thumb.webp" /></div>
+  </div>
+  <div class="url">uxforger.vercel.app</div>
+</body>
+</html>

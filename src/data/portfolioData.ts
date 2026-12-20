@@ -1140,12 +1140,12 @@ const ALL_PROJECTS: ProjectItem[] = [
 
 /** Order on the all-projects page. */
 const ORDER = [
-  'qualityhub', 'habita', 'orin-ai', 'novaro', 'maison-ozo', 'forge-ai', 'babasika', 'pocketa',
-  'ventics-ai', 'carecell', 'forge-academy', 'vale', 'smartajo', 'quickbill', 'cartflow',
+  'maison-ozo', 'pocketa', 'novaro', 'forge-ai', 'habita', 'orin-ai', 'qualityhub', 'carecell',
+  'ventics-ai', 'babasika', 'forge-academy', 'vale', 'smartajo', 'quickbill', 'cartflow',
 ];
 
 /** The six shown on the home page. */
-export const FEATURED_SLUGS = ['qualityhub', 'habita', 'orin-ai', 'novaro', 'maison-ozo', 'forge-ai'];
+export const FEATURED_SLUGS = ['maison-ozo', 'pocketa', 'novaro', 'forge-ai', 'habita', 'orin-ai'];
 
 export const PROJECTS: ProjectItem[] = [...ALL_PROJECTS].sort(
   (a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99),

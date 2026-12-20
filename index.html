@@ -11,7 +11,9 @@
     <meta name="author" content="Owoade Opeyemi" />
     <meta name="theme-color" content="#F0EBE1" />
     <link rel="canonical" href="https://uxforger.vercel.app/" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
@@ -22,16 +24,76 @@
       content="Owoade Opeyemi, Product Designer &amp; Design Engineer. Case studies, shipped AI builds, and the person behind the work."
     />
     <meta property="og:url" content="https://uxforger.vercel.app/" />
-    <meta property="og:image" content="https://uxforger.vercel.app/og-image.png" />
+    <meta property="og:image" content="https://uxforger.vercel.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The UX Forger — I design products and I ship them." />
+    <meta property="og:image:alt" content="Owoade Opeyemi, The UX Forger — product designer portfolio" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@theuxforger" />
     <meta name="twitter:title" content="The UX Forger — I design products and I ship them" />
     <meta name="twitter:description" content="Owoade Opeyemi, Product Designer &amp; Design Engineer in Lagos." />
-    <meta name="twitter:image" content="https://uxforger.vercel.app/og-image.png" />
+    <meta name="twitter:image" content="https://uxforger.vercel.app/og-image.jpg" />
 
+    <!-- Splash: shown once per visit while fonts, the first showreel clip and key images load -->
+    <script>
+      try {
+        if (!sessionStorage.getItem('uxf-splash') && !/bot|crawl|spider|preview/i.test(navigator.userAgent)) {
+          document.documentElement.classList.add('splashing');
+          setTimeout(function () { document.documentElement.classList.remove('splashing'); }, 7000);
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      #splash { display: none; }
+      .splashing #splash, .splash-out #splash {
+        position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 34px;
+        background-color: #f0ebe1;
+        background-image: radial-gradient(rgba(20, 22, 24, 0.13) 1px, transparent 1.2px);
+        background-size: 22px 22px;
+        color: #141618; font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+        animation: splash-failsafe 0.6s 7s forwards;
+      }
+      .splash-out #splash {
+        transform: translateY(-104%); border-radius: 0 0 48% 48% / 0 0 14vh 14vh;
+        transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1), border-radius 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+        box-shadow: 0 18px 40px rgba(20, 22, 24, 0.18);
+      }
+      .splash-out #splash .sp-inner { opacity: 0; transform: translateY(-24px) scale(0.96); transition: opacity 0.35s, transform 0.5s; }
+      .splashing .hero-rise, .splashing .hero-nudge, .splashing .block-in, .splashing .pop-in { animation-play-state: paused; }
+      .sp-inner { display: flex; flex-direction: column; align-items: center; gap: 34px; }
+      .sp-mark { position: relative; display: flex; flex-direction: column; align-items: center;
+        font-family: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; line-height: 0.95; letter-spacing: -0.03em; }
+      .sp-the { font-size: clamp(44px, 11vw, 92px); animation: sp-drop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) 0.05s backwards; }
+      .sp-forger { margin-top: 10px; font-size: clamp(52px, 13vw, 112px); color: #fff; background: #ee5828; border: 3px solid #141618;
+        border-radius: 22px; padding: 2px 22px 10px; box-shadow: 7px 7px 0 #141618; transform: rotate(-2.5deg);
+        animation: sp-slam 0.8s cubic-bezier(0.34, 1.5, 0.64, 1) 0.22s backwards; }
+      .sp-chip { position: absolute; width: 18px; height: 18px; border: 2.5px solid #141618; border-radius: 6px;
+        animation: sp-pop 0.6s cubic-bezier(0.34, 1.6, 0.64, 1) backwards, sp-bob 2.4s ease-in-out infinite alternate; }
+      .sp-chip:nth-child(3) { top: -8px; left: -34px; background: #3062f7; animation-delay: 0.5s, 1.1s; }
+      .sp-chip:nth-child(4) { top: 18%; right: -40px; background: #f4be24; border-radius: 50%; animation-delay: 0.6s, 1.2s; }
+      .sp-chip:nth-child(5) { bottom: -14px; left: -22px; background: #2fa06a; border-radius: 50%; animation-delay: 0.7s, 1.3s; }
+      .sp-chip:nth-child(6) { bottom: 6px; right: -30px; background: #9b8af5; animation-delay: 0.8s, 1.4s; }
+      .sp-load { width: min(300px, 72vw); animation: sp-fade 0.5s 0.45s backwards; }
+      .sp-bar { height: 14px; border: 2.5px solid #141618; border-radius: 99px; background: #faf7f2; overflow: hidden; box-shadow: 3px 3px 0 #141618; }
+      .sp-fill { height: 100%; width: 100%; background: #f4be24; border-right: 2.5px solid #141618; transform-origin: left; transform: scaleX(0.02);
+        background-image: repeating-linear-gradient(-45deg, transparent 0 7px, rgba(20, 22, 24, 0.12) 7px 14px); }
+      .sp-meta { display: flex; justify-content: space-between; margin-top: 12px; font: 600 12px/1 'IBM Plex Mono', ui-monospace, monospace;
+        letter-spacing: 0.08em; text-transform: uppercase; color: #52525b; }
+      .sp-meta b { color: #141618; font-variant-numeric: tabular-nums; }
+      .sp-foot { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); font-size: 13px; font-weight: 600; color: #52525b; animation: sp-fade 0.5s 0.6s backwards; }
+      @keyframes sp-drop { from { opacity: 0; transform: translateY(-40px); } }
+      @keyframes sp-slam { from { opacity: 0; transform: translateY(40px) rotate(8deg) scale(0.7); } }
+      @keyframes sp-pop { from { opacity: 0; transform: scale(0); } }
+      @keyframes sp-bob { to { transform: translateY(-7px) rotate(14deg); } }
+      @keyframes sp-fade { from { opacity: 0; } }
+      @keyframes splash-failsafe { to { opacity: 0; visibility: hidden; } }
+      @media (prefers-reduced-motion: reduce) {
+        .sp-the, .sp-forger, .sp-chip, .sp-load, .sp-foot { animation: none; }
+        .splash-out #splash { transform: none; border-radius: 0; opacity: 0; transition: opacity 0.4s; }
+      }
+    </style>
   </head>
   <body>
     <noscript>
@@ -40,6 +102,71 @@
         this portfolio, or email <a href="mailto:uxforger@gmail.com">uxforger@gmail.com</a>.
       </p>
     </noscript>
+    <div id="splash" aria-hidden="true">
+      <div class="sp-inner">
+        <div class="sp-mark">
+          <span class="sp-the">The UX</span>
+          <span class="sp-forger">Forger</span>
+          <i class="sp-chip"></i><i class="sp-chip"></i><i class="sp-chip"></i><i class="sp-chip"></i>
+        </div>
+        <div class="sp-load">
+          <div class="sp-bar"><div class="sp-fill"></div></div>
+          <div class="sp-meta"><span>Forging the good stuff</span><b class="sp-num">0%</b></div>
+        </div>
+      </div>
+      <p class="sp-foot">Owoade Opeyemi · Product Designer</p>
+    </div>
+    <script>
+      (function () {
+        var html = document.documentElement;
+        if (!html.classList.contains('splashing')) return;
+        var splash = document.getElementById('splash');
+        var fill = splash.querySelector('.sp-fill');
+        var num = splash.querySelector('.sp-num');
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var MIN = reduce ? 500 : 1200, MAX = 3800, t0 = Date.now();
+        var total = 0, loaded = 0, shown = 0, done = false;
+        function track(p) { total++; Promise.resolve(p).then(tick, tick); }
+        function tick() { loaded++; }
+        function img(src) { return new Promise(function (r) { var i = new Image(); i.onload = i.onerror = r; i.src = src; }); }
+        if (document.fonts && document.fonts.ready) track(document.fonts.ready);
+        var v = '/assets/projects/videos/';
+        ['maison-ozo-poster.webp', 'pocketa-poster.webp', 'novaro-poster.webp', 'forge-ai-poster.webp'].forEach(function (f) { track(img(v + f)); });
+        track(new Promise(function (r) {
+          var vid = document.createElement('video');
+          vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+          vid.oncanplaythrough = vid.onerror = r;
+          vid.src = v + 'maison-ozo.mp4';
+          vid.load();
+        }));
+        track(new Promise(function (r) { if (document.readyState === 'complete') r(); else addEventListener('load', r); }));
+        function frame() {
+          if (done) return;
+          var t = Date.now() - t0;
+          // Real progress, nudged forward by time so a slow asset never freezes the bar
+          var target = Math.max(loaded / total, 0.9 * Math.min(1, t / MAX)) * 100;
+          if (t < MIN) target = Math.min(target, (t / MIN) * 96);
+          shown += (target - shown) * (reduce ? 1 : 0.14);
+          var pct = Math.min(100, Math.round(shown));
+          fill.style.transform = 'scaleX(' + Math.max(0.02, shown / 100) + ')';
+          num.textContent = pct + '%';
+          if ((loaded >= total && t >= MIN && pct >= 99) || t >= MAX + 600) return finish();
+          setTimeout(frame, 16);
+        }
+        function finish() {
+          done = true;
+          fill.style.transform = 'scaleX(1)';
+          num.textContent = '100%';
+          try { sessionStorage.setItem('uxf-splash', '1'); } catch (e) {}
+          setTimeout(function () {
+            html.classList.add('splash-out');
+            setTimeout(function () { html.classList.remove('splashing'); }, reduce ? 0 : 280);
+            setTimeout(function () { splash.remove(); html.classList.remove('splash-out'); }, 1000);
+          }, 220);
+        }
+        frame();
+      })();
+    </script>
     <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

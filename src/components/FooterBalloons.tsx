@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
 import { sounds } from '../utils/audio';
 
 const COLORS = ['#EE5828', '#3062F7', '#2FA06A', '#9B8AF5', '#FF758F', '#4FD1C5', '#FFFFFF', '#141618'];
@@ -100,10 +100,16 @@ export const FooterBalloons: React.FC = () => {
     setPopped((n) => n + 1);
   };
 
+  // Popped every balloon in sight? A little chime, then a fresh batch drifts up
   const allPopped = released > 0 && popped >= released;
   useEffect(() => {
     if (allPopped) sounds.playChime();
   }, [allPopped]);
+  useEffect(() => {
+    if (!inView || reduce || balloons.length > 0) return;
+    const t = window.setTimeout(release, 2500);
+    return () => window.clearTimeout(t);
+  }, [inView, reduce, balloons.length, release]);
 
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]">
@@ -144,48 +150,6 @@ export const FooterBalloons: React.FC = () => {
         <Burst key={b.id} x={b.x} y={b.y} />
       ))}
 
-      {/* Score + celebration */}
-      <div className="absolute left-1/2 top-3 -translate-x-1/2 sm:top-4">
-        <AnimatePresence mode="wait">
-          {allPopped ? (
-            <motion.div
-              key="done"
-              initial={{ y: -10, opacity: 0, scale: 0.8 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              className="pointer-events-auto flex items-center gap-2 whitespace-nowrap rounded-full border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold text-ink shadow-[2px_2px_0_#141618]"
-            >
-              <span>You popped them all 🎉</span>
-              <button type="button" onClick={release} className="rounded-full bg-ink px-2 py-0.5 text-white">
-                More 🎈
-              </button>
-            </motion.div>
-          ) : popped > 0 ? (
-            <motion.div
-              key="score"
-              initial={{ y: -10, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ opacity: 0 }}
-              aria-live="polite"
-              className="whitespace-nowrap rounded-full border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold text-ink"
-            >
-              🎈 {popped} / {released} popped
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </div>
-
-      {inView && balloons.length === 0 && !allPopped && (
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          onClick={release}
-          className="pointer-events-auto absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold text-ink shadow-[2px_2px_0_#141618]"
-        >
-          Release more balloons 🎈
-        </motion.button>
-      )}
     </div>
   );
 };

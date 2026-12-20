@@ -67,12 +67,28 @@ placed in the same browser frame: edit the clicks in `scripts/project-videos/rec
 
 Keep the tint in `clip()` the same as the `bg` used to render that video, so the tile and video match.
 
+Each video also has a small `<name>-thumb.webp` (720 px wide, a frame from the middle of the clip) used by the
+curved project wall in the footer. After adding a video, make one with
+`ffmpeg -ss 2 -i <name>.mp4 -frames:v 1 -vf scale=720:-2 -q:v 80 <name>-thumb.webp`.
+
 ### Which projects show where
 
 - Home shows six projects on the showreel stage: the slugs in `FEATURED_SLUGS` in `portfolioData.ts`, in that
   order. Each plays once, then hands over to the next. Change the list to swap them.
 - **View all projects** opens the projects page (`#projects`) with every project, in `ORDER`.
 - Its categories come from each project's `kind` (Mobile app, Website or Web app) and `hackathon: true`.
+- The curved glass wall above the footer name mark shows every project that has a video, in `ORDER`.
+
+### Splash screen, tab icon and link preview
+
+- The splash screen lives in `index.html` (plain HTML, CSS and a small script, so it paints before the app
+  loads). It shows once per visit while the fonts, the first showreel clip and the first posters load, for at
+  least 1.2 s and at most about 4 s. To change what it waits for, edit the list of files in that script.
+- Tab icons (`favicon.ico`, `favicon.png`, `icon-192.png`, `apple-touch-icon.png`) are cropped from
+  `public/assets/photos/portrait.webp`.
+- The link-preview image is `public/og-image.jpg` (1200×630). Edit `scripts/og/og.html`, then run
+  `node scripts/og/render.cjs` (needs Playwright and ffmpeg) to redraw it. Chat apps cache previews: after a
+  change, re-scrape the link in the Facebook Sharing Debugger or LinkedIn Post Inspector.
 
 ### Replace the CV
 
@@ -96,12 +112,13 @@ src/
     ProjectsPage.tsx         all-projects page with categories (lazy-loaded)
     ProjectVideo.tsx         lazy, on-screen-only prototype video
     FooterBalloons.tsx       poppable balloons in the footer
+    CurvedCarousel.tsx       curved glass wall of every project above the footer name mark
     InteractivePhotoBook.tsx, CompanyBricks.tsx, TestimonialCarousel.tsx, MascotBuddies.tsx
   hooks/                     useFocusTrap, useScrollLock, useScrollSpy, useSoundMuted
   utils/                     motion presets, colour contrast helper, Web Audio sounds
 public/assets/projects       project mockups, screens and full-page captures (WebP)
 public/assets/photos         personal photos (WebP)
-scripts/                     prerender.mjs, generate-image-sizes.py
+scripts/                     prerender.mjs, generate-image-sizes.py, og/ (link-preview image), project-videos/
 source-assets/               original full-size images (not deployed)
 design-references/           other designers' portfolios used as inspiration (not deployed — don't publish)
 ```
@@ -117,5 +134,5 @@ small text. Motion presets (springs, eases, reveal variants) are in `src/utils/m
 
 | | Performance | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
-| Mobile | 95 | 100 | 100 | 100 |
+| Mobile | 96 | 100 | 100 | 100 |
 | Desktop | 100 | 100 | 100 | 100 |

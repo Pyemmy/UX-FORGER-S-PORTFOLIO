@@ -216,7 +216,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ onNavigate }) => {
                         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: link.color }} />
                         <span className="font-display text-base font-bold text-ink">{link.label}</span>
                       </span>
-                      <span className="font-mono text-[11px] text-muted">{link.long}</span>
                     </a>
                   </motion.li>
                 ))}

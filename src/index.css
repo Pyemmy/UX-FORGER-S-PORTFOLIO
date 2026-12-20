@@ -317,3 +317,13 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Curved project wall: fade the far edges into the page */
+.curved-wall {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+/* A soft reflection on the floor beneath each card, like polished glass */
+.glass-card {
+  -webkit-box-reflect: below 6px linear-gradient(transparent 72%, rgba(255, 255, 255, 0.28));
+}

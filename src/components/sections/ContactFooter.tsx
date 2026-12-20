@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ArrowUp, Copy, Mail } from 'lucide-react';
-import { PERSONAL_INFO } from '../../data/portfolioData';
+import { PERSONAL_INFO, ProjectItem } from '../../data/portfolioData';
+import { CurvedCarousel } from '../CurvedCarousel';
 import { useToast } from '../ui/Toast';
 import { FooterBalloons } from '../FooterBalloons';
 import { EASE_OUT, REVEAL_VIEWPORT, SPRING_BOUNCY } from '../../utils/motion';
@@ -76,14 +77,16 @@ const Wordmark: React.FC = () => {
 interface ContactFooterProps {
   onOpenResume: () => void;
   onNavigate: (id: string) => void;
+  onOpenProject: (project: ProjectItem) => void;
 }
 
-export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNavigate }) => {
+export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNavigate, onOpenProject }) => {
   const { copy } = useToast();
   const year = new Date().getFullYear();
 
   return (
-    <footer id="contact" aria-labelledby="contact-title" className="mx-auto max-w-5xl px-4 pb-12 pt-16 sm:px-6 sm:pt-24">
+    <footer id="contact" aria-labelledby="contact-title" className="pb-12 pt-16 sm:pt-24">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
       <motion.div
         initial={{ opacity: 0, y: 40, rotate: -1 }}
         whileInView={{ opacity: 1, y: 0, rotate: 0 }}
@@ -124,8 +127,8 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNa
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
+              initial={{ pathLength: 0, opacity: 0 }}
+              whileInView={{ pathLength: 1, opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 1.1, ease: EASE_OUT, delay: 0.3 }}
             />
@@ -187,7 +190,14 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNa
           </li>
         </ul>
       </motion.div>
+      </div>
 
+      {/* Every project, drifting past on a curved glass wall */}
+      <div className="mt-16 sm:mt-24">
+        <CurvedCarousel onOpenProject={onOpenProject} />
+      </div>
+
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
       <Wordmark />
 
       <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t-2 border-ink pt-5 font-mono text-xs text-ink-3 sm:flex-row">
@@ -217,6 +227,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNa
             <ArrowUp className="h-3 w-3 transition-transform group-hover:-translate-y-0.5" />
           </a>
         </div>
+      </div>
       </div>
     </footer>
   );

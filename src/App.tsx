@@ -204,7 +204,7 @@ export default function App() {
 
           </main>
 
-          <ContactFooter onOpenResume={() => setIsResumeOpen(true)} onNavigate={navigate} />
+          <ContactFooter onOpenResume={() => setIsResumeOpen(true)} onNavigate={navigate} onOpenProject={openProject} />
         </div>
 
         <Suspense fallback={null}>

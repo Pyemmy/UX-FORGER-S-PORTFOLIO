@@ -173,6 +173,14 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenProject, onViewA
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
         {/* Stage */}
         <div>
+          {/* Progress, like stories: above the frame so it never covers a screen */}
+          {!reduce && (
+            <span aria-hidden="true" className="mb-4 flex gap-1.5 px-1">
+              {FEATURED.map((p, i) => (
+                <Segment key={p.id} state={i < active ? 'done' : i === active ? 'now' : 'next'} progress={progress} />
+              ))}
+            </span>
+          )}
           <div
             ref={stageRef}
             id="work-stage"
@@ -226,15 +234,6 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenProject, onViewA
                     />
                   )}
                 </AnimatePresence>
-
-                {/* Progress, like stories */}
-                {!reduce && (
-                  <span aria-hidden="true" className="absolute inset-x-4 top-3.5 z-10 flex gap-1.5 sm:inset-x-6 sm:top-5">
-                    {FEATURED.map((p, i) => (
-                      <Segment key={p.id} state={i < active ? 'done' : i === active ? 'now' : 'next'} progress={progress} />
-                    ))}
-                  </span>
-                )}
 
                 {/* Custom cursor */}
                 <motion.span
@@ -349,7 +348,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenProject, onViewA
             }}
             className="group inline-flex w-fit items-center gap-2 font-display text-[15px] font-extrabold text-ink underline decoration-coral decoration-[3px] underline-offset-[6px]"
           >
-            See all {PROJECTS.length} projects
+            See all projects
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
           </a>
         </div>
