@@ -17,8 +17,10 @@ import { InteractiveChatPhone } from './components/InteractiveChatPhone';
 // Overlays are code-split: they load in the background after first paint.
 const loadCaseStudy = () => import('./components/FullScreenCaseStudy');
 const loadResume = () => import('./components/ResumeModal');
+const loadProjects = () => import('./components/ProjectsPage');
 const FullScreenCaseStudy = lazy(() => loadCaseStudy().then((m) => ({ default: m.FullScreenCaseStudy })));
 const ResumeModal = lazy(() => loadResume().then((m) => ({ default: m.ResumeModal })));
+const ProjectsPage = lazy(() => loadProjects().then((m) => ({ default: m.ProjectsPage })));
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,36 +34,48 @@ const projectFromHash = (hash: string) => {
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [projectsOpen, setProjectsOpen] = useState(false);
   // Keep each overlay mounted after its first use so exit animations can play
-  const [mounted, setMounted] = useState({ caseStudy: false, resume: false });
+  const [mounted, setMounted] = useState({ caseStudy: false, resume: false, projects: false });
   const pushedHash = useRef(false);
-  const overlayOpen = Boolean(selectedProject) || isResumeOpen;
+  const pushedProjects = useRef(false);
+  const overlayOpen = Boolean(selectedProject) || isResumeOpen || projectsOpen;
 
   useEffect(() => {
     if (selectedProject) setMounted((m) => (m.caseStudy ? m : { ...m, caseStudy: true }));
     if (isResumeOpen) setMounted((m) => (m.resume ? m : { ...m, resume: true }));
-  }, [selectedProject, isResumeOpen]);
+    if (projectsOpen) setMounted((m) => (m.projects ? m : { ...m, projects: true }));
+  }, [selectedProject, isResumeOpen, projectsOpen]);
 
   // Warm the overlay chunks once the page is idle so they open instantly
   useEffect(() => {
     const warm = () => {
       loadCaseStudy();
       loadResume();
+      loadProjects();
     };
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
     if (w.requestIdleCallback) w.requestIdleCallback(warm);
     else window.setTimeout(warm, 1500);
   }, []);
 
-  // Deep links: #work/<slug> opens a case study; browser back closes it
+  // Deep links: #projects opens the projects page, #work/<slug> a case study (on top of the
+  // projects page when opened from there); browser back closes them in turn
   useEffect(() => {
     // Read the hash after hydration so the pre-rendered HTML always matches
     const initial = projectFromHash(window.location.hash);
     if (initial) setSelectedProject(initial);
+    if (window.location.hash === '#projects') setProjectsOpen(true);
     const onHash = () => {
-      const project = projectFromHash(window.location.hash);
+      const hash = window.location.hash;
+      const project = projectFromHash(hash);
       setSelectedProject(project);
       if (!project) pushedHash.current = false;
+      if (hash === '#projects') setProjectsOpen(true);
+      else if (!project) {
+        setProjectsOpen(false);
+        pushedProjects.current = false;
+      }
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -126,10 +140,33 @@ export default function App() {
     }
   }, []);
 
+  const openProjects = useCallback(() => {
+    history.pushState(null, '', '#projects');
+    pushedProjects.current = true;
+    setProjectsOpen(true);
+  }, []);
+
+  const closeProjects = useCallback(() => {
+    if (pushedProjects.current) {
+      pushedProjects.current = false;
+      history.back();
+    } else {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      setProjectsOpen(false);
+    }
+  }, []);
+
+  // "Start a project" from a case study: close every overlay, then scroll to the form
   const inquire = useCallback(() => {
-    closeProject();
+    const steps = (pushedHash.current ? 1 : 0) + (pushedProjects.current ? 1 : 0);
+    pushedHash.current = false;
+    pushedProjects.current = false;
+    if (steps > 0) history.go(-steps);
+    else history.replaceState(null, '', window.location.pathname + window.location.search);
+    setSelectedProject(null);
+    setProjectsOpen(false);
     window.setTimeout(() => navigate('contact'), 380);
-  }, [closeProject, navigate]);
+  }, [navigate]);
 
   const openProjectBySlug = useCallback(
     (slug: string) => {
@@ -152,15 +189,13 @@ export default function App() {
 
           <main id="main" tabIndex={-1} className="outline-none">
             <Hero onNavigate={navigate} />
-            <WorkSection onOpenProject={openProject} />
+            <WorkSection onOpenProject={openProject} onViewAll={openProjects} />
             <CapabilitiesSection />
             <AboutSection onNavigate={navigate} />
 
             <section id="experience" aria-labelledby="experience-title" className="cv-auto mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
               <SectionHeader
                 id="experience-title"
-                accent="#EE5828"
-                kicker="Career history"
                 title="Where I've been"
                 subtitle="A stack of the teams and communities I've built with. Tap a brick to see my role, impact and tools."
               />
@@ -176,8 +211,6 @@ export default function App() {
             <section id="ask" aria-labelledby="ask-title" className="cv-auto mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-24">
               <SectionHeader
                 id="ask-title"
-                accent="#9B8AF5"
-                kicker="Studio concierge"
                 title="Ask The UX Forger"
                 subtitle="A playful chat to check availability, explore project decisions or grab my CV. Tap a suggestion or type a question."
               />
@@ -193,6 +226,14 @@ export default function App() {
         </div>
 
         <Suspense fallback={null}>
+          {mounted.projects && (
+            <ProjectsPage
+              isOpen={projectsOpen}
+              covered={Boolean(selectedProject)}
+              onClose={closeProjects}
+              onOpenProject={openProject}
+            />
+          )}
           {mounted.caseStudy && (
             <FullScreenCaseStudy
               project={selectedProject}

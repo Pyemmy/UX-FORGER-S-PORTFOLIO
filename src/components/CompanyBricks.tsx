@@ -84,15 +84,7 @@ export const CompanyBricks: React.FC = () => {
                     <span className="text-xs font-semibold tracking-wide opacity-90 sm:text-sm">{brick.role}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
-                    <span
-                      className="rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider sm:text-[11px]"
-                      style={{
-                        borderColor: text === '#FFFFFF' ? 'rgba(255,255,255,0.25)' : 'rgba(20,22,24,0.2)',
-                        backgroundColor: text === '#FFFFFF' ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.3)',
-                      }}
-                    >
-                      {brick.period}
-                    </span>
+                    <span className="font-mono text-[11px] font-semibold tracking-wide opacity-90 sm:text-xs">{brick.period}</span>
                     <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.3, ease: EASE_OUT }}>
                       <ChevronDown className="h-4 w-4 opacity-80" aria-hidden="true" />
                     </motion.span>

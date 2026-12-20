@@ -18,7 +18,6 @@ const STATS = [
 const NOW = [
   { text: 'Leading product design for Pocketa at EcoVest', color: '#2FA06A' },
   { text: 'Running Cohort 2 at Forge Academy', color: '#EE5828' },
-  { text: 'Designing Pivot, a recovery board game', color: '#F4BE24' },
   { text: 'Studying Industrial Maths at UNILAG', color: '#3062F7' },
 ];
 
@@ -33,8 +32,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
     <section id="about" aria-labelledby="about-title" className="cv-auto mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
         id="about-title"
-        accent="#EE5828"
-        kicker="The person behind the work"
         title="About me & my journey"
         subtitle="Product designer, product engineer, founder of Forge Academy and hackathon competitor. I design with deep user empathy and ship directly in code."
       />
@@ -217,11 +214,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
 
       {/* Photo book */}
       <Reveal className="text-center">
-        <RevealItem>
-          <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1 font-mono text-xs font-bold text-white">
-            <span aria-hidden="true">📖</span> My journey · interactive photo book
-          </span>
-        </RevealItem>
         <RevealItem>
           <h3 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
             Flip through memorable moments

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import { ArrowLeft, ArrowRight, Award, Check, ExternalLink, Share2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ExternalLink, Share2, X } from 'lucide-react';
 import { PROJECTS, ProjectItem } from '../data/portfolioData';
 import { sizeOf } from '../data/imageSizes';
 import { useScrollLock } from '../hooks/useScrollLock';
@@ -72,7 +72,6 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
   const isPhone = (src: string) => (sizeOf(src)?.w ?? 9999) <= 500;
   const phoneScreens = screens.filter((s) => isPhone(s.src));
   const wideScreens = screens.filter((s) => !isPhone(s.src));
-  const award = project.awardOrBadge?.replace(/^[^\w₦]+/u, '');
 
   const firstPara = (text: string) => text.split(/(?<=\.)\s+/).slice(0, 2).join(' ');
   let chapter = 0;
@@ -161,12 +160,6 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-2 sm:text-xl">
               {project.editorialSummary || project.subtitle}
             </p>
-            {award && (
-              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-sun/60 bg-sun/20 px-3.5 py-1.5 font-mono text-xs font-bold text-ink">
-                <Award className="h-3.5 w-3.5 text-rust" aria-hidden="true" />
-                {award}
-              </p>
-            )}
           </section>
 
           <motion.div

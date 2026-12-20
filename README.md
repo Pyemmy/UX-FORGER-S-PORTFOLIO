@@ -63,6 +63,18 @@ The videos are rendered from the real screens, not screen-recorded:
 3. Run `node scripts/project-videos/drive.cjs screens public/assets/projects/videos habita`
    (needs Playwright and ffmpeg).
 
+Live products (QualityHub, Vale, FORGE AI) are recorded from the real site instead, with a drawn cursor, and
+placed in the same browser frame: edit the clicks in `scripts/project-videos/record-live.cjs`, then run
+`node scripts/project-videos/record-live.cjs public/assets/projects/videos forge-ai`.
+
+Keep the tint in `clip()` the same as the `bg` used to render that video, so the tile and video match.
+
+### Which projects show where
+
+- Home shows six projects: the slugs in `FEATURED_SLUGS` in `portfolioData.ts`. Change the list to swap them.
+- **View all projects** opens the projects page (`#projects`) with every project, in `ORDER`.
+- Its categories come from each project's `kind` (Mobile app, Website or Web app) and `hackathon: true`.
+
 ### Visitor notes wall ("Leave your mark")
 
 Notes are stored by the serverless function in `api/notes.ts` using Upstash Redis.
@@ -83,7 +95,7 @@ Overwrite `public/Owoade_Opeyemi_CV.pdf` (or change `cvPdfUrl` / `cvFileName` in
 
 ```
 src/
-  App.tsx                    page composition, deep links (#work/<slug>), overlays
+  App.tsx                    page composition, deep links (#projects, #work/<slug>), overlays
   entry-server.tsx           build-time pre-render entry
   data/portfolioData.ts      all content
   data/imageSizes.ts         generated image dimensions
@@ -93,7 +105,8 @@ src/
     ui/                      SectionHeader, Reveal, Toast (+ copy helper), SmartImage
     FullScreenCaseStudy.tsx  case-study overlay (lazy-loaded)
     ResumeModal.tsx          résumé overlay (lazy-loaded)
-    ProjectTile.tsx          one project in the work grid
+    ProjectTile.tsx          one project tile: the playing prototype and one caption line
+    ProjectsPage.tsx         all-projects page with categories (lazy-loaded)
     ProjectVideo.tsx         lazy, on-screen-only prototype video
     NotesWall.tsx            "Leave your mark" visitor notes wall
     FooterBalloons.tsx       poppable balloons in the footer

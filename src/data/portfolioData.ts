@@ -16,6 +16,10 @@ export interface ProjectItem {
   title: string;
   subtitle: string;
   category: 'Shipped AI Build' | 'Product Case Study';
+  /** Groups projects on the all-projects page. */
+  kind: 'Mobile app' | 'Website' | 'Web app';
+  /** Built at (and placed in) a hackathon or competition. */
+  hackathon?: boolean;
   tagline: string;
   shortDescription: string;
   featured: boolean;
@@ -196,6 +200,8 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'qualityhub',
     slug: 'qualityhub',
+    kind: 'Web app',
+    hackathon: true,
     monogram: 'QH',
     folderTab: '📁 #01 · QUALITYHUB',
     folderBg: '#3062F7',
@@ -220,7 +226,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/qualityhub-s3.webp', alt: 'Tracking a complaint through its resolution timeline' },
       { src: '/assets/projects/qualityhub-s4.webp', alt: '“Where do I go?” service directory for campus issues' },
     ],
-    video: clip('qualityhub', '#D7E8E3'),
+    video: clip('qualityhub', '#DCE9E4'),
     numberIndex: '01',
     displayTitle: 'QualityHub',
     displayCategory: 'Institutional Compliance Platform',
@@ -296,6 +302,8 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'babasika',
     slug: 'babasika',
+    kind: 'Web app',
+    hackathon: true,
     monogram: 'BS',
     folderTab: '📁 #02 · BABASIKA',
     folderBg: '#181B20',
@@ -320,7 +328,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/babasika-s4.webp', alt: 'Offline USSD flow for feature phones' },
     ],
     liveUrl: 'https://baba-sika.vercel.app/',
-    video: clip('babasika', '#F3E2BF'),
+    video: clip('babasika', '#F3E6C8'),
     numberIndex: '02',
     displayTitle: 'BabaSika',
     displayCategory: 'Conversational Pension Web App & USSD',
@@ -380,6 +388,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'ecovest',
     slug: 'pocketa',
+    kind: 'Mobile app',
     monogram: 'PK',
     folderTab: '📁 #03 · POCKETA',
     folderBg: '#2FA06A',
@@ -405,7 +414,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/screens/pocketa/goals.webp', alt: "Savings goals" },
       { src: '/assets/projects/screens/pocketa/goal-created.webp', alt: "Goal created" },
     ],
-    video: clip('pocketa', '#D6ECDF'),
+    video: clip('pocketa', '#DAEEE2'),
     numberIndex: '03',
     displayTitle: 'Pocketa',
     displayCategory: 'Mobile Application',
@@ -464,6 +473,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'ventics-ai',
     slug: 'ventics-ai',
+    kind: 'Web app',
     monogram: 'VT',
     folderTab: '📁 #04 · VENTICS AI',
     folderBg: '#F4BE24',
@@ -479,7 +489,7 @@ const ALL_PROJECTS: ProjectItem[] = [
     role: 'Founding Product Designer (Part-Time)',
     clientOrOrg: 'Ventics AI Inc.',
     technologies: ['Generative AI UX', 'Figma', 'Interactive Prototypes', 'Conversion Optimization'],
-    video: clip('ventics', '#EEE0D0'),
+    video: clip('ventics', '#F2E5D7'),
     numberIndex: '04',
     displayTitle: 'Ventics AI',
     displayCategory: 'Generative AI Web Experience',
@@ -539,6 +549,8 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'quickbill-proj',
     slug: 'quickbill',
+    kind: 'Web app',
+    hackathon: true,
     monogram: 'QB',
     folderTab: '📁 #05 · QUICKBILL',
     folderBg: '#EE5828',
@@ -556,7 +568,7 @@ const ALL_PROJECTS: ProjectItem[] = [
     role: 'Product Designer & AI Engineer',
     clientOrOrg: 'Wetech x NexaScale Hackathon',
     technologies: ['Google AI Studio', 'Render', 'Node.js', 'WhatsApp Webhook'],
-    video: clip('quickbill', '#DAEFE5'),
+    video: clip('quickbill', '#DCEFE6'),
     numberIndex: '05',
     displayTitle: 'QuickBill',
     displayCategory: 'WhatsApp Automation Tool',
@@ -592,60 +604,71 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'forge-ai-proj',
     slug: 'forge-ai',
+    kind: 'Web app',
     monogram: 'FA',
-    folderTab: '📁 #06 · FORGE AI',
-    folderBg: '#9B8AF5',
+    folderTab: '📁 FORGE AI',
+    folderBg: '#C8502A',
     folderText: '#FFFFFF',
-    badgeKicker: 'AI PRODUCT ENGINEER · 5-HOUR LIVE BUILD',
-    title: 'Visualizing concept-to-product synthesis with motion',
-    subtitle: 'FORGE: The AI Product Engineer Platform',
+    badgeKicker: 'AI TRUST TOOL · LIVE',
+    title: 'AI builds it. FORGE proves it.',
+    subtitle: 'FORGE AI: proof that the app you built keeps your client’s rules',
     category: 'Shipped AI Build',
-    tagline: '5-Hour Rapid Concept & Build Sprint',
-    awardOrBadge: '⚡ 5-HOUR LIVE BUILD',
-    featured: false,
-    liveUrl: 'https://forge-ai-ebon-six.vercel.app',
-    buildDuration: '5 Hours',
+    tagline: 'Live product with an 11-step guided demo',
+    featured: true,
+    liveUrl: 'https://useforgeai.vercel.app',
     year: '2026',
     role: 'Product Designer & Frontend Engineer',
-    clientOrOrg: 'Self-Initiated Build Sprint',
-    technologies: ['React', 'Motion', 'Vercel', 'Tailwind CSS'],
-    mockupImage: '/assets/projects/forge-ai.webp',
-    gallery: [
-      { src: '/assets/projects/screens/forge-ai/home.webp', alt: "Forge Academy home page" },
-      { src: '/assets/projects/screens/forge-ai/page.webp', alt: "Enrolment: choose your programme" },
-      { src: '/assets/projects/screens/forge-ai/page.webp', alt: "Enrolment: referral code and order summary" },
-    ],
-    video: clip('forge', '#E6DED3'),
-    numberIndex: '06',
-    displayTitle: 'FORGE',
-    displayCategory: 'AI Product Engineer · Landing Experience',
+    clientOrOrg: 'Self-initiated product',
+    technologies: ['Product design', 'Frontend', 'Vercel'],
+    mockupImage: '/assets/projects/videos/forge-ai-poster.webp',
+    video: clip('forge-ai', '#F6E2D8'),
+    displayTitle: 'FORGE AI',
+    displayCategory: 'AI Trust Tool',
     editorialSummary:
-      'A landing experience that shows a raw idea becoming tokens, wireframes and production React code, in motion.',
+      'Checks that an app built with AI keeps its client’s “who can see what” promises, then sends proof the client can open on their phone.',
     myRoleTitle: 'Product Designer & Frontend Engineer',
     shortDescription:
-      'A showcase landing experience for an autonomous product engineer that transforms raw text ideas into structured UI, design systems, and verified code.',
+      'For people who build client apps in tools like Lovable or Bolt. FORGE turns the client’s brief into plain promises, tests them as pretend users, explains any fix in plain words, and sends the client a Proof Passport.',
     problem:
-      'Most AI builder landing pages use generic abstract gradients and vague marketing copy that fail to explain how synthesis actually occurs.',
+      'AI made everyone a builder, but AI-built apps can hide a security hole: a parent who can read tutor notes, a patient who can open someone else’s records. The client never sees it coming, and the builder takes the blame.',
     solution:
-      'Engineered an interactive landing page featuring animated state transitions that visually demonstrate an ambiguous prompt resolving into tokens, wireframes, and production React code.',
-    metrics: [
-      { label: 'BUILD SPRINT', value: '5 Hours' },
-      { label: 'ANIMATION FPS', value: '60 FPS' },
-      { label: 'VERCEL UPTIME', value: '99.9%' },
+      'FORGE reads the client’s brief and writes it as simple promises, like “Parents see only their own children”. Nothing is tested until the builder approves them. Then FORGE signs in as pretend users and tries every door. A promise that breaks comes with a fix in plain words, ready to paste into Lovable, and the client gets one link that shows what was checked.',
+    constraints: [
+      'FORGE only looks: it never changes the client’s app',
+      'A pass must be a real check, not an AI guess',
+      'The client’s proof has to open on any phone, with no login and no jargon',
     ],
+    tradeoffs: [
+      'AI writes the promises, but real tests decide whether they held',
+      'The builder approves every promise before anything is tested',
+    ],
+    metrics: [],
     deliverables: [
-      'Custom Motion State Orchestration',
-      'Interactive Code Synthesis Simulator',
-      'Live Vercel Production Deployment',
+      'Website: how it works, the Passport, living proof',
+      'Guided 11-step demo with a made-up client',
+      'Proof Passport the client opens on their phone',
+      'Re-check when the app is updated',
     ],
-    wireframeHighlights: [
-      'Idea-to-Code Transformation Timeline',
-      'Dynamic Token Inspector Pane',
+    wireframeHighlights: ['Promises written in the client’s own words', 'Live checks as pretend users', 'The Proof Passport'],
+    caseStudySections: [
+      {
+        title: 'Brief in. Proof out.',
+        content: [
+          'Paste the brief. FORGE turns the client’s wishes into simple promises. FORGE tests it, signing in as pretend users and trying every door. Fix what broke, with the fix in plain words to paste into Lovable. Send the proof: the client gets one link that opens on their phone.',
+        ],
+      },
+      {
+        title: 'Proof that stays honest',
+        content: [
+          'The Proof Passport shows the version that was tested and when. Update the app and the Passport asks for a new check, so the client always sees whether the proof is current, out of date or broken.',
+        ],
+      },
     ],
   },
   {
     id: 'vale-proj',
     slug: 'vale',
+    kind: 'Website',
     monogram: 'VL',
     folderTab: '📁 #07 · VALE',
     folderBg: '#C85A3A',
@@ -663,7 +686,7 @@ const ALL_PROJECTS: ProjectItem[] = [
     role: 'Product Designer & Creative Technologist',
     clientOrOrg: 'Creative Lab Sprint',
     technologies: ['React', 'CSS Illumination', 'Sound FX', 'Vercel'],
-    video: clip('vale', '#F0DFD6'),
+    video: clip('vale', '#F0E1DA'),
     numberIndex: '07',
     mockupImage: '/assets/projects/vale.webp',
     gallery: [
@@ -700,6 +723,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'smartajo-proj',
     slug: 'smartajo',
+    kind: 'Website',
     monogram: 'SA',
     folderTab: '📁 #08 · SMARTAJO',
     folderBg: '#0E857D',
@@ -716,7 +740,7 @@ const ALL_PROJECTS: ProjectItem[] = [
     role: 'Lead UX Strategist',
     clientOrOrg: 'Fintech Community Challenge',
     technologies: ['Fintech Architecture', 'Figma', 'USSD Journeys', 'Risk Scoring UX'],
-    video: clip('smartajo', '#E2ECDD'),
+    video: clip('smartajo', '#E1ECDD'),
     numberIndex: '08',
     mockupImage: '/assets/projects/smartajo.webp',
     gallery: [{ src: '/assets/projects/smartajo-page.webp', alt: 'The full Smart Ajo landing page' }],
@@ -749,6 +773,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'carecell-proj',
     slug: 'carecell',
+    kind: 'Mobile app',
     monogram: 'CC',
     folderTab: '📁 #09 · CARECELL',
     folderBg: '#C92A54',
@@ -773,7 +798,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/screens/carecell/trends.webp', alt: "Trends and personalised tips" },
       { src: '/assets/projects/screens/carecell/insight.webp', alt: "Health insights" },
     ],
-    video: clip('carecell', '#F4DED7'),
+    video: clip('carecell', '#F5E0DB'),
     numberIndex: '09',
     displayTitle: 'CareCell',
     displayCategory: 'Healthcare Mobile App',
@@ -804,6 +829,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'habita-proj',
     slug: 'habita',
+    kind: 'Mobile app',
     monogram: 'HB',
     folderTab: '📁 HABITA',
     folderBg: '#4B3A6B',
@@ -830,7 +856,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/screens/habita/checkout.webp', alt: "First payment: the full breakdown before you pay" },
       { src: '/assets/projects/screens/habita/success.webp', alt: "Paid: what happens next, step by step" },
     ],
-    video: clip('habita', '#E3DDEC'),
+    video: clip('habita', '#E6E1EF'),
     displayTitle: 'Habita',
     displayCategory: 'Rental Mobile App',
     editorialSummary:
@@ -877,6 +903,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'novaro-proj',
     slug: 'novaro',
+    kind: 'Mobile app',
     monogram: 'NV',
     folderTab: '📁 NOVARO',
     folderBg: '#5E1426',
@@ -904,7 +931,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/screens/novaro/invoice.webp', alt: "Invoice: tracked after it is sent" },
       { src: '/assets/projects/screens/novaro/cards.webp', alt: "Cards" },
     ],
-    video: clip('novaro', '#EFD9DC'),
+    video: clip('novaro', '#F2DFE2'),
     displayTitle: 'Novaro',
     displayCategory: 'Business Banking App',
     editorialSummary:
@@ -954,6 +981,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'orin-proj',
     slug: 'orin-ai',
+    kind: 'Web app',
     monogram: 'OR',
     folderTab: '📁 ORIN AI',
     folderBg: '#E8742A',
@@ -980,7 +1008,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/screens/orin/agent-setup.webp', alt: "Agent setup: rules in the owner’s own words" },
       { src: '/assets/projects/screens/orin/analytics.webp', alt: "Analytics: the week in one sentence" },
     ],
-    video: clip('orin', '#EDE3D6'),
+    video: clip('orin', '#F3E6D8'),
     displayTitle: 'Orin AI',
     displayCategory: 'AI Agent Web App',
     editorialSummary:
@@ -1027,6 +1055,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'maison-ozo-proj',
     slug: 'maison-ozo',
+    kind: 'Website',
     monogram: 'MO',
     folderTab: '📁 MAISON OZO',
     folderBg: '#8A3B1E',
@@ -1051,7 +1080,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/screens/maison-ozo/checkout.webp', alt: "Checkout: one charge for both shipments" },
       { src: '/assets/projects/screens/maison-ozo/confirmed.webp', alt: "Confirmed: one receipt, two arrival dates" },
     ],
-    video: clip('maison-ozo', '#EADBC8'),
+    video: clip('maison-ozo', '#EDE1D3'),
     displayTitle: 'Maison Ozo',
     displayCategory: 'Luxury E-commerce Website',
     editorialSummary:
@@ -1093,6 +1122,7 @@ const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'cartflow-proj',
     slug: 'cartflow',
+    kind: 'Mobile app',
     monogram: 'CF',
     folderTab: '📁 CARTFLOW',
     folderBg: '#3E9B47',
@@ -1116,7 +1146,7 @@ const ALL_PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/screens/cartflow/checkout.webp', alt: "Checkout: address and payment on one screen" },
       { src: '/assets/projects/screens/cartflow/profile.webp', alt: "Profile: orders, details and addresses" },
     ],
-    video: clip('cartflow', '#DDEFD6'),
+    video: clip('cartflow', '#DFEFD9'),
     displayTitle: 'CartFlow',
     displayCategory: 'Grocery Shopping App',
     editorialSummary: 'Browse by category, add to cart and check out, with address and payment on one screen.',
@@ -1130,13 +1160,55 @@ const ALL_PROJECTS: ProjectItem[] = [
     deliverables: ['Home and category browsing', 'Product page', 'Cart and checkout', 'Profile'],
     wireframeHighlights: ['One-screen checkout'],
   },
+  {
+    id: 'forge-academy-proj',
+    slug: 'forge-academy',
+    kind: 'Website',
+    monogram: 'FX',
+    folderTab: '📁 FORGE ACADEMY',
+    folderBg: '#0F766E',
+    folderText: '#FFFFFF',
+    badgeKicker: 'EDTECH · WEBSITE',
+    title: 'Learn tech, build skills, create your future',
+    subtitle: 'Forge Academy: website and enrolment',
+    category: 'Product Case Study',
+    tagline: 'Website design',
+    featured: false,
+    year: '2026',
+    role: 'Founder & product designer',
+    clientOrOrg: 'Forge Academy',
+    technologies: ['Figma', 'Responsive web'],
+    mockupImage: '/assets/projects/videos/forge-academy-poster.webp',
+    gallery: [
+      { src: '/assets/projects/screens/forge-academy/home.webp', alt: "Home: learn tech, build skills" },
+      { src: '/assets/projects/screens/forge-academy/enrol-02.webp', alt: 'Enrolment, step 1: choose a programme' },
+      { src: '/assets/projects/screens/forge-academy/enrol-03.webp', alt: 'Enrolment, step 3: referral code and the final price' },
+    ],
+    video: clip('forge-academy', '#DCEDEA'),
+    displayTitle: 'Forge Academy',
+    displayCategory: 'Edtech Website',
+    editorialSummary: 'The website for my academy: four programmes and a three-step enrolment that shows the final price before you pay.',
+    myRoleTitle: 'Founder & product designer',
+    shortDescription:
+      'A website for Forge Academy, where I teach live cohorts: the programmes, how it works, student stories and FAQs, plus an enrolment flow.',
+    problem:
+      'People choosing a tech course want to know what they will learn, how it works and what it costs, without a sales call.',
+    solution:
+      'The home page leads with the four programmes (UI/UX design, software engineering, data analytics, and AI & automation), then how it works, student stories and FAQs. Enrolment takes three quick steps: choose a programme, add your details, then a referral code and the final price.',
+    metrics: [],
+    deliverables: ['Home page', 'Programme cards', 'Three-step enrolment', 'Order summary'],
+    wireframeHighlights: ['Final price shown before payment'],
+  },
 ];
 
-/** Display order on the site: awards first, then the strongest case studies, then builds. */
+/** Order on the all-projects page. */
 const ORDER = [
-  'qualityhub', 'babasika', 'habita', 'novaro', 'orin-ai', 'maison-ozo', 'pocketa',
-  'ventics-ai', 'carecell', 'forge-ai', 'smartajo', 'vale', 'quickbill', 'cartflow',
+  'qualityhub', 'habita', 'orin-ai', 'novaro', 'maison-ozo', 'forge-ai', 'babasika', 'pocketa',
+  'ventics-ai', 'carecell', 'forge-academy', 'vale', 'smartajo', 'quickbill', 'cartflow',
 ];
+
+/** The six shown on the home page. */
+export const FEATURED_SLUGS = ['qualityhub', 'habita', 'orin-ai', 'novaro', 'maison-ozo', 'forge-ai'];
 
 export const PROJECTS: ProjectItem[] = [...ALL_PROJECTS].sort(
   (a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99),

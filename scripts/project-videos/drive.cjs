@@ -18,7 +18,7 @@ const FPS = 24;
 const s = (proj, file, extra = {}) => ({ src: `file://${R}/${proj}/${file}.png`, ...extra });
 
 const PROJECTS = {
-  'maison-ozo': { device: 'browser', bg: '#EADBC8', url: 'maisonozo.com', steps: [
+  'maison-ozo': { device: 'browser', bg: '#EDE1D3', url: 'maisonozo.com', steps: [
     s('maison-ozo', '01-home', { scrollTo: 0.33, tap: [0.17, 0.45] }),
     s('maison-ozo', '02-collection', { scrollTo: 0.22, tap: [0.2, 0.3] }),
     s('maison-ozo', '03-product', { scroll: false, tap: [0.75, 0.807] }),
@@ -26,18 +26,18 @@ const PROJECTS = {
     s('maison-ozo', '05-checkout', { scrollTo: 1, tap: [0.17, 0.68] }),
     s('maison-ozo', '06-confirmed', { scrollTo: 0.3 }),
   ] },
-  novaro: { device: 'phone', bg: '#EFD9DC', steps: [
-    s('novaro', '01-splash', { hold: 0.9 }),
+  novaro: { device: 'phone', bg: '#F2DFE2', island: false, steps: [
+    s('novaro', '01-splash', { hold: 0.6 }),
     s('novaro', '02-welcome', { tap: [0.5, 0.855] }),
-    s('novaro', '03-home', { hold: 1.2 }),
-    s('novaro', '04-home-swipe', { tap: [0.14, 0.53] }),
-    s('novaro', '05-recipient', { tap: [0.5, 0.893] }),
-    s('novaro', '06-amount', { tap: [0.5, 0.893] }),
-    s('novaro', '07-review', { tap: [0.5, 0.888] }),
-    s('novaro', '08-sent', { hold: 1.4 }),
+    s('novaro', '03-home', {}),
+    s('novaro', '04-home-swipe', { tap: [0.14, 0.564] }),
+    s('novaro', '05-recipient', { tap: [0.5, 0.927] }),
+    s('novaro', '06-amount', { tap: [0.5, 0.927] }),
+    s('novaro', '07-review', { tap: [0.5, 0.922] }),
+    s('novaro', '08-sent', {}),
   ] },
-  habita: { device: 'phone', bg: '#E3DDEC', steps: [
-    s('habita', '01-splash', { hold: 0.9 }),
+  habita: { device: 'phone', bg: '#E6E1EF', steps: [
+    s('habita', '01-splash', { hold: 0.6 }),
     s('habita', '02-onboarding', { tap: [0.5, 0.9] }),
     s('habita', '03-home', { tap: [0.42, 0.335] }),
     s('habita', '04-search', { tap: [0.5, 0.42] }),
@@ -45,9 +45,9 @@ const PROJECTS = {
     s('habita', '06-verification', { tap: [0.5, 0.94] }),
     s('habita', '07-rent-plan', { tap: [0.75, 0.94] }),
     s('habita', '08-checkout', { tap: [0.6, 0.94] }),
-    s('habita', '09-success', { hold: 1.3 }),
+    s('habita', '09-success', {}),
   ] },
-  orin: { device: 'browser', bg: '#EDE3D6', url: 'app.orin.ai', steps: [
+  orin: { device: 'browser', bg: '#F3E6D8', steps: [
     s('orin', '01-connect-whatsapp', { tap: [0.62, 0.56] }),
     s('orin', '02-teach-orin', { tap: [0.83, 0.87] }),
     s('orin', '03-go-live', { tap: [0.785, 0.845] }),
@@ -55,41 +55,41 @@ const PROJECTS = {
     s('orin', '05-inbox-replying', { tap: [0.69, 0.865] }),
     s('orin', '06-inbox-handed-back', { tap: [0.05, 0.36] }),
     s('orin', '07-agent-setup', { tap: [0.05, 0.32] }),
-    s('orin', '08-analytics', { hold: 1.3 }),
+    s('orin', '08-analytics', {}),
   ] },
-  pocketa: { device: 'phone', bg: '#D6ECDF', steps: [
-    s('pocketa', '01-splash', { hold: 0.9 }),
+  pocketa: { device: 'phone', bg: '#DAEEE2', steps: [
+    s('pocketa', '01-splash', { hold: 0.6 }),
     s('pocketa', '02-onboarding', { tap: [0.85, 0.917] }),
     s('pocketa', '03-home', { tap: [0.5, 0.2] }),
     s('pocketa', '04-balance', { tap: [0.1, 0.096] }),
     s('pocketa', '05-expense-amount', { tap: [0.5, 0.94] }),
     s('pocketa', '06-expense-saved', { tap: [0.5, 0.82] }),
     s('pocketa', '07-goals', { tap: [0.9, 0.1] }),
-    s('pocketa', '08-goal-created', { hold: 1.3 }),
+    s('pocketa', '08-goal-created', {}),
   ] },
-  cartflow: { device: 'phone', bg: '#DDEFD6', steps: [
+  cartflow: { device: 'phone', bg: '#DFEFD9', steps: [
     s('cartflow', '03-home', { tap: [0.37, 0.43] }),
     s('cartflow', '04-vegies', { tap: [0.75, 0.62] }),
     s('cartflow', '05-add-to-cart', { tap: [0.63, 0.94] }),
     s('cartflow', '06-cart', { tap: [0.5, 0.89] }),
     s('cartflow', '07-checkout', { tap: [0.5, 0.83] }),
-    s('cartflow', '08-profile', { hold: 1.3 }),
+    s('cartflow', '08-profile', {}),
   ] },
-  carecell: { device: 'phone', bg: '#F4DED7', steps: [
-    s('carecell', '01-splash', { hold: 0.9 }),
+  carecell: { device: 'phone', bg: '#F5E0DB', steps: [
+    s('carecell', '01-splash', { hold: 0.6 }),
     s('carecell', '02-onboarding', { tap: [0.5, 0.92] }),
     s('carecell', '03-dashboard', { tap: [0.75, 0.37] }),
     s('carecell', '05-log-pain', { scrollTo: 1, tap: [0.5, 0.947] }),
     s('carecell', '06-crisis-help', { scrollTo: 0.6, tap: [0.5, 0.475] }),
     s('carecell', '07-trends', { scrollTo: 0.7 }),
-    s('carecell', '08-insight', { hold: 1.3 }),
+    s('carecell', '08-insight', {}),
   ] },
-  forge: { device: 'browser', bg: '#E6DED3', url: 'forge-ai-ebon-six.vercel.app', steps: [
-    s('forge', '01-home', { scrollTo: 0.185, tap: [0.39, 0.53] }),
-    s('forge', '02-page', { scrollTo: 0.25, tap: [0.52, 0.88] }),
-    s('forge', '03-page', { scrollTo: 0.6 }),
+  'forge-academy': { device: 'browser', bg: '#DCEDEA', steps: [
+    s('forge-academy', '01-home', { scrollTo: 0.185, tap: [0.39, 0.53] }),
+    s('forge-academy', '02-page', { scrollTo: 0.25, tap: [0.52, 0.88] }),
+    s('forge-academy', '03-page', { scrollTo: 0.6 }),
   ] },
-  ventics: { device: 'browser', bg: '#EEE0D0', url: 'ventics.ai', steps: [
+  ventics: { device: 'browser', bg: '#F2E5D7', steps: [
     s('ventics', '01-landing', { scrollTo: 0.3 }),
     s('ventics', '02-login', { tap: [0.745, 0.88] }),
     s('ventics', '03-onboarding-1', { tap: [0.71, 0.81] }),
@@ -97,30 +97,19 @@ const PROJECTS = {
     s('ventics', '05-dashboard', { tap: [0.6, 0.71] }),
     s('ventics', '06-upload', { tap: [0.88, 0.965] }),
     s('ventics', '07-generating', { tap: [0.88, 0.965] }),
-    s('ventics', '08-result', { hold: 1.4 }),
+    s('ventics', '08-result', {}),
   ] },
-  qualityhub: { device: 'browser', bg: '#D7E8E3', url: 'qas-servicom-compliance-platform.vercel.app', steps: [
-    s('qualityhub', '01-qualityhub', { scrollTo: 1 }),
-    s('qualityhub', '02-qualityhub-s2', { tap: [0.09, 0.363] }),
-    s('qualityhub', '03-qualityhub-s3', { tap: [0.08, 0.32] }),
-    s('qualityhub', '04-qualityhub-s4', { hold: 1.3 }),
-  ] },
-  babasika: { device: 'browser', bg: '#F3E2BF', url: 'baba-sika.vercel.app', steps: [
+  babasika: { device: 'browser', bg: '#F3E6C8', url: 'baba-sika.vercel.app', steps: [
     s('babasika', '01-babasika', { scrollTo: 1, tap: [0.5, 0.917] }),
     s('babasika', '02-babasika-s2', { tap: [0.965, 0.947] }),
     s('babasika', '03-babasika-s3', { tap: [0.5, 0.952] }),
-    s('babasika', '04-babasika-s4', { hold: 1.3 }),
+    s('babasika', '04-babasika-s4', {}),
   ] },
-  quickbill: { device: 'browser', bg: '#DAEFE5', url: 'quickbill-m-cord.onrender.com', steps: [
-    s('quickbill', '01-quickbill', { hold: 1.4, scrollTo: 1 }),
+  quickbill: { device: 'browser', bg: '#DCEFE6', url: 'quickbill-m-cord.onrender.com', steps: [
+    s('quickbill', '01-quickbill', { scrollTo: 1 }),
   ] },
-  smartajo: { device: 'browser', bg: '#E2ECDD', url: 'smartajo-seven.vercel.app', steps: [
-    s('smartajo', '01-smartajo', { hold: 1.4, scrollTo: 1 }),
-  ] },
-  vale: { device: 'browser', bg: '#F0DFD6', url: 'vale-h7ne.vercel.app', steps: [
-    s('vale', '01-vale', { tap: [0.48, 0.483] }),
-    s('vale', '02-vale-s2', { tap: [0.55, 0.483] }),
-    s('vale', '03-vale-s4', { hold: 1.4 }),
+  smartajo: { device: 'browser', bg: '#E1ECDD', url: 'smartajo-seven.vercel.app', steps: [
+    s('smartajo', '01-smartajo', { scrollTo: 1 }),
   ] },
 };
 
@@ -145,7 +134,7 @@ if (require.main === module) (async () => {
     const base = path.join(OUT, name);
     const vf = 'scale=1080:-2:flags=lanczos';
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', `${fdir}/%05d.png`, '-vf', vf,
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', `${base}.mp4`]);
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', `${base}.mp4`]);
     // Poster: a frame from the first screen's resting state
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', `${fdir}/${String(Math.min(frames - 1, 12)).padStart(5, '0')}.png`,
       '-vf', vf, '-quality', '80', `${base}-poster.webp`]);

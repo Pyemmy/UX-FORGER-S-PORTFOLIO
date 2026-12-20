@@ -24,7 +24,7 @@ All values live in `src/data/portfolioData.ts` unless noted.
 | 9 | Usability score 94/100 · render wait drop < 2.1% | Ventics AI | 572–573 | No | |
 | 10 | "Reduced perceived wait time by 48%" | Ventics AI | 592 | No | |
 | 11 | Invoice in < 2 seconds | QuickBill | 635 | No | |
-| 12 | 60 FPS · 99.9% Vercel uptime | FORGE | 683–684 | No | |
+| 12 | ~~60 FPS · 99.9% Vercel uptime~~ | FORGE | — | Removed: FORGE AI was rewritten from the live site, with no metrics | |
 | 13 | +74% dwell time · 88% interaction rate · < 240 KB | Vale | 729–731 | No | |
 | 14 | 41% projected default reduction · 4 languages · tier 2 & 3 cities | SmartAjo | 775–777 | No | |
 | 15 | 1 tap to SOS · 18:1 contrast · < 3 s logging | CareCell | 820–822 | No | |
@@ -68,8 +68,12 @@ Until you send them, the current three stay up.
       Which one should visitors use?
 - [ ] **Social links.** I couldn't open these from my environment, so please click each once on the live site:
       `linkedin.com/in/owoade-opeyemi`, `x.com/theuxforger`, `github.com/theuxforger`, `wa.me/2348107522288`.
-- [ ] **Pivot.** The project is removed from the work section. Pivot still appears in About ("Right now"),
-      the experience bricks and the experience list. Remove those too, or keep them?
+- [ ] **Pivot.** Removed from the work section and from About. It still appears in the experience bricks,
+      the experience list and the résumé. Remove those too, or keep them?
+- [ ] **FORGE AI and Forge Academy.** FORGE AI now describes the live product at useforgeai.vercel.app. The
+      Forge Academy website from your Figma file is its own project. Please check both read right.
+- [ ] **"5-hour FORGE build".** Your CV mentions it, but it belonged to the old FORGE concept, so the site no
+      longer says it. Tell me if the new FORGE has a build story you'd like told.
 - [ ] **Booking link.** "Book a call" buttons scroll to the contact section. If you have Calendly or Cal.com,
       send the link and they'll open it instead.
 

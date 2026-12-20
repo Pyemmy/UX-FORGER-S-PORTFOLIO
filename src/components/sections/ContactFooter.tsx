@@ -49,9 +49,6 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNa
         <Sparkle fill="#FF758F" className="left-5 top-5 sm:left-7 sm:top-7" delay={0.3} />
         <Sparkle fill="#4FD1C5" className="bottom-5 right-5 sm:bottom-7 sm:right-7" delay={0.45} />
 
-        <p className="relative z-10 mb-3 mt-6 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-white px-3 py-1 font-mono text-[11px] font-bold text-ink sm:mt-2">
-          You made it to the end 🎉
-        </p>
         <p className="relative z-10 mb-2 font-serif text-lg font-medium italic tracking-tight text-ink sm:text-2xl">got an idea?</p>
         <h2
           id="contact-title"

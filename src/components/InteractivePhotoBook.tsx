@@ -173,9 +173,6 @@ export const InteractivePhotoBook: React.FC = () => {
                     className="relative h-20 w-20 shrink-0 rounded-full border-[3px] border-ink object-cover shadow-[3px_3px_0_#141618] sm:h-24 sm:w-24"
                   />
                   <span className="relative space-y-2">
-                    <span className="inline-block rounded-full border border-ink/20 bg-sun px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
-                      Interactive photo book
-                    </span>
                     <span className="block font-display text-2xl font-black leading-tight tracking-tight text-ink sm:text-4xl">
                       THE PERSON BEHIND THE WORK
                     </span>

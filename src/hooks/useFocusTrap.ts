@@ -3,6 +3,9 @@ import { RefObject, useEffect, useRef } from 'react';
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Stacked dialogs (a case study opened over the projects page): only the top one handles keys
+const stack: symbol[] = [];
+
 const getFocusable = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
     (el) => !el.hasAttribute('inert') && el.getClientRects().length > 0,
@@ -27,6 +30,8 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
   useEffect(() => {
     if (!active) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
+    const id = Symbol('trap');
+    stack.push(id);
 
     const focusFirst = () => {
       const root = ref.current;
@@ -38,6 +43,7 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
     const raf = requestAnimationFrame(focusFirst);
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (stack[stack.length - 1] !== id) return;
       const root = ref.current;
       if (!root) return;
       if (e.key === 'Escape' && escapeRef.current) {
@@ -67,6 +73,7 @@ export function useFocusTrap(ref: RefObject<HTMLElement | null>, active: boolean
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener('keydown', onKeyDown, true);
+      stack.splice(stack.indexOf(id), 1);
       if (previouslyFocused && document.contains(previouslyFocused)) {
         previouslyFocused.focus({ preventScroll: true });
       }

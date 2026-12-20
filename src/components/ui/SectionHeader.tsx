@@ -2,11 +2,8 @@ import React from 'react';
 import { Reveal, RevealItem } from './Reveal';
 
 interface SectionHeaderProps {
-  kicker: string;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
-  /** Accent dot colour; matches the section's colour in the nav. */
-  accent: string;
   align?: 'center' | 'left';
   /** Optional element shown on the right on wide screens (e.g. carousel controls). */
   aside?: React.ReactNode;
@@ -14,12 +11,10 @@ interface SectionHeaderProps {
   className?: string;
 }
 
-/** The one header pattern every section uses: mono kicker, display title, short subtitle. */
+/** The one header pattern every section uses: display title and a short subtitle. */
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
-  kicker,
   title,
   subtitle,
-  accent,
   align = 'center',
   aside,
   id,
@@ -34,15 +29,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
     >
       <div className={centered && !aside ? 'mx-auto max-w-2xl' : 'max-w-2xl'}>
         <RevealItem>
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper-2 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-3 shadow-[0_1px_0_rgba(0,0,0,0.04)]">
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} aria-hidden="true" />
-            {kicker}
-          </span>
-        </RevealItem>
-        <RevealItem>
           <h2
             id={id}
-            className="mt-4 font-display text-[2.15rem] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl"
+            className="font-display text-[2.15rem] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl"
           >
             {title}
           </h2>

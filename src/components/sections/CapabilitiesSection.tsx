@@ -8,8 +8,6 @@ export const CapabilitiesSection: React.FC = () => (
   <section id="capabilities" aria-labelledby="capabilities-title" className="cv-auto mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
     <SectionHeader
       id="capabilities-title"
-      accent="#3062F7"
-      kicker="Expertise"
       title="What I work on"
       subtitle="I partner with founders, engineering leads and product teams across the full lifecycle, from early problem framing to functional code."
     />

@@ -153,8 +153,7 @@ const Dialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <ul className="grid gap-3 sm:grid-cols-2">
               {AWARDS_LIST.map((a) => (
                 <li key={a.id} className="rounded-2xl border border-line bg-white p-4">
-                  <span className="inline-block rounded-full bg-sun/30 px-2.5 py-0.5 font-mono text-[10px] font-bold text-ink">{a.badgeTag}</span>
-                  <h4 className="mt-2 font-display text-sm font-bold text-ink">{a.title}</h4>
+                  <h4 className="font-display text-sm font-bold text-ink">{a.title}</h4>
                   <p className="mt-1 text-xs leading-relaxed text-ink-3">{a.description}</p>
                 </li>
               ))}

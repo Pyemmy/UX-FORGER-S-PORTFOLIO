@@ -105,8 +105,6 @@ export const TestimonialCarousel: React.FC = () => {
     <div className="relative w-full">
       <SectionHeader
         id="testimonials-title"
-        accent="#EE5828"
-        kicker="Word of mouth"
         title="What people say"
         subtitle="Collaborators, teammates and students on working with me."
         align="left"

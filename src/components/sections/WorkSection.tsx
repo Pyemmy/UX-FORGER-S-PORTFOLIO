@@ -1,94 +1,57 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { motion } from 'motion/react';
-import { PROJECTS, ProjectItem } from '../../data/portfolioData';
+import { ArrowRight } from 'lucide-react';
+import { FEATURED_SLUGS, PROJECTS, ProjectItem } from '../../data/portfolioData';
 import { ProjectTile } from '../ProjectTile';
 import { SectionHeader } from '../ui/SectionHeader';
-import { sounds } from '../../utils/audio';
-import { EASE_OUT, SPRING_SNAPPY } from '../../utils/motion';
+import { EASE_OUT } from '../../utils/motion';
 
-type Filter = 'ALL' | 'Shipped AI Build' | 'Product Case Study';
-
-const FILTERS: { id: Filter; label: string; activeClass: string }[] = [
-  { id: 'ALL', label: 'All projects', activeClass: 'bg-ink text-white' },
-  { id: 'Product Case Study', label: '📐 Product design', activeClass: 'bg-mint-ink text-white' },
-  { id: 'Shipped AI Build', label: '⚡ Shipped builds', activeClass: 'bg-rust text-white' },
-];
+const FEATURED = FEATURED_SLUGS.map((slug) => PROJECTS.find((p) => p.slug === slug)).filter(
+  (p): p is ProjectItem => Boolean(p),
+);
 
 interface WorkSectionProps {
   onOpenProject: (project: ProjectItem) => void;
+  onViewAll: () => void;
 }
 
-export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenProject }) => {
-  const [filter, setFilter] = useState<Filter>('ALL');
+export const WorkSection: React.FC<WorkSectionProps> = ({ onOpenProject, onViewAll }) => (
+  <section id="work" aria-labelledby="work-title" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+    <SectionHeader
+      id="work-title"
+      title={
+        <>
+          Selected work <span className="font-normal text-rust">↗</span>
+        </>
+      }
+      subtitle="Real prototypes, playing. Tap one for the full story."
+    />
 
-  const counts = useMemo(
-    () => ({
-      ALL: PROJECTS.length,
-      'Shipped AI Build': PROJECTS.filter((p) => p.category === 'Shipped AI Build').length,
-      'Product Case Study': PROJECTS.filter((p) => p.category === 'Product Case Study').length,
-    }),
-    [],
-  );
+    <div className="grid grid-cols-1 gap-x-3 gap-y-7 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-9">
+      {FEATURED.map((project, idx) => (
+        <ProjectTile key={project.id} project={project} index={idx} onOpen={onOpenProject} />
+      ))}
+    </div>
 
-  const projects = filter === 'ALL' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
-
-  return (
-    <section id="work" aria-labelledby="work-title" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-      <SectionHeader
-        id="work-title"
-        accent="#F4BE24"
-        kicker={`${PROJECTS.length} builds & case studies`}
-        title={
-          <>
-            Selected work <span className="font-normal text-rust">↗</span>
-          </>
-        }
-        subtitle="Every preview is the real prototype, playing. Tap any project for the full story."
-      />
-
-      <div role="group" aria-label="Filter projects" className="-mt-4 mb-12 flex flex-wrap items-center justify-center gap-2 sm:mb-16">
-        {FILTERS.map((f) => {
-          const active = filter === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                if (active) return;
-                sounds.playClick();
-                setFilter(f.id);
-              }}
-              className={`relative rounded-full border px-4 py-2 text-xs font-semibold transition-colors sm:text-[13px] ${
-                active ? 'border-transparent text-white' : 'border-line bg-white text-ink-3 hover:text-ink'
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="work-filter-pill"
-                  transition={SPRING_SNAPPY}
-                  className={`absolute inset-0 rounded-full ${f.activeClass}`}
-                />
-              )}
-              <span className="relative">
-                {f.label} <span className="font-mono text-[11px]">({counts[f.id]})</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <motion.div
-        key={filter}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, ease: EASE_OUT }}
-        className="grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 md:gap-y-16 lg:gap-x-8"
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, ease: EASE_OUT }}
+      className="mt-12 flex justify-center sm:mt-14"
+    >
+      <a
+        href="#projects"
+        onClick={(e) => {
+          e.preventDefault();
+          onViewAll();
+        }}
+        className="group inline-flex items-center gap-2 rounded-full bg-ink py-3.5 pl-6 pr-5 text-sm font-bold text-white shadow-[0_14px_30px_-14px_rgba(20,20,20,0.55)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:scale-[0.97] sm:text-[15px]"
       >
-        {projects.map((project, idx) => (
-          <ProjectTile key={project.id} project={project} index={idx} onOpen={onOpenProject} />
-        ))}
-      </motion.div>
-    </section>
-  );
-};
+        View all projects
+        <span className="font-mono text-xs text-white/60">({PROJECTS.length})</span>
+        <ArrowRight className="h-4 w-4 text-sun transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+      </a>
+    </motion.div>
+  </section>
+);
