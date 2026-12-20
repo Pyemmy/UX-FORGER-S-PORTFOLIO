@@ -7,7 +7,7 @@ import { useScrollLock } from '../hooks/useScrollLock';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useToast } from './ui/Toast';
 import { SmartImage } from './ui/SmartImage';
-import { ProjectPreview } from './ProjectPreview';
+import { ProjectVideo } from './ProjectVideo';
 import { EASE_OUT, REVEAL_VIEWPORT } from '../utils/motion';
 
 interface FullScreenCaseStudyProps {
@@ -68,6 +68,10 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
   const title = project.displayTitle || project.title;
   const heroSize = sizeOf(project.mockupImage);
   const screens = project.gallery ?? [];
+  // Phone screens sit in a grid of phones; desktop pages stay full width
+  const isPhone = (src: string) => (sizeOf(src)?.w ?? 9999) <= 500;
+  const phoneScreens = screens.filter((s) => isPhone(s.src));
+  const wideScreens = screens.filter((s) => !isPhone(s.src));
   const award = project.awardOrBadge?.replace(/^[^\w₦]+/u, '');
 
   const firstPara = (text: string) => text.split(/(?<=\.)\s+/).slice(0, 2).join(' ');
@@ -171,8 +175,13 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
             transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.15 }}
             className="mx-auto mt-10 max-w-4xl"
           >
-            {project.preview ? (
-              <ProjectPreview preview={project.preview} title={title} />
+            {project.video ? (
+              <ProjectVideo
+                video={project.video}
+                title={title}
+                eager
+                className="rounded-2xl shadow-[0_24px_50px_-20px_rgba(40,30,20,0.35)] sm:rounded-[28px]"
+              />
             ) : project.mockupImage ? (
               <SmartImage
                 src={project.mockupImage}
@@ -204,7 +213,7 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
             {/* ---------- At a glance ---------- */}
             <Block>
               <h2 className="sr-only">At a glance</h2>
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className={`grid gap-4 ${project.metrics.length > 0 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
                 {[
                   { label: 'The problem', text: firstPara(project.problem), color: '#B2421E' },
                   { label: 'What I did', text: firstPara(project.solution), color: '#2D5DEA' },
@@ -213,7 +222,9 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
                     text: project.metrics.map((m) => `${m.value} ${m.label.toLowerCase()}`).join(' · '),
                     color: '#23784F',
                   },
-                ].map((c) => (
+                ]
+                  .filter((c) => c.text)
+                  .map((c) => (
                   <div key={c.label} className="rounded-2xl border border-line bg-white p-5">
                     <p className="mb-2 flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider" style={{ color: c.color }}>
                       <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: c.color }} aria-hidden="true" />
@@ -296,24 +307,43 @@ const Overlay: React.FC<Omit<FullScreenCaseStudyProps, 'project'> & { project: P
             {screens.length > 0 && (
               <Block>
                 <Chapter n={nextN()} kicker="See it" title="The screens" />
-                <div className="space-y-8">
-                  {screens.map((img) => {
-                    const size = sizeOf(img.src);
-                    const tall = size ? size.h > size.w * 1.4 : false;
-                    return (
-                      <figure key={img.src}>
-                        <div
-                          className={`overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_50px_-24px_rgba(40,30,20,0.35)] ${
-                            tall ? 'max-h-[80vh] overflow-y-auto overscroll-contain' : ''
-                          }`}
-                        >
-                          <SmartImage src={img.src} alt={img.alt} width={size?.w} height={size?.h} className="h-auto w-full" />
-                        </div>
-                        <figcaption className="mt-3 text-center text-sm text-ink-3">{img.alt}</figcaption>
-                      </figure>
-                    );
-                  })}
-                </div>
+                {phoneScreens.length > 0 && (
+                  <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6">
+                    {phoneScreens.map((img) => {
+                      const size = sizeOf(img.src);
+                      return (
+                        <li key={img.src}>
+                          <figure>
+                            <div className="aspect-[402/874] overflow-y-auto overscroll-contain rounded-[22px] border border-line bg-white shadow-[0_18px_40px_-22px_rgba(40,30,20,0.4)] sm:rounded-[30px]">
+                              <SmartImage src={img.src} alt={img.alt} width={size?.w} height={size?.h} className="block h-auto w-full" />
+                            </div>
+                            <figcaption className="mt-2.5 text-center text-xs leading-snug text-ink-3 sm:text-sm">{img.alt}</figcaption>
+                          </figure>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {wideScreens.length > 0 && (
+                  <div className={`space-y-8 ${phoneScreens.length > 0 ? 'mt-12' : ''}`}>
+                    {wideScreens.map((img) => {
+                      const size = sizeOf(img.src);
+                      const tall = size ? size.h > size.w * 1.4 : false;
+                      return (
+                        <figure key={img.src}>
+                          <div
+                            className={`overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_50px_-24px_rgba(40,30,20,0.35)] ${
+                              tall ? 'max-h-[80vh] overflow-y-auto overscroll-contain' : ''
+                            }`}
+                          >
+                            <SmartImage src={img.src} alt={img.alt} width={size?.w} height={size?.h} className="h-auto w-full" />
+                          </div>
+                          <figcaption className="mt-3 text-center text-sm text-ink-3">{img.alt}</figcaption>
+                        </figure>
+                      );
+                    })}
+                  </div>
+                )}
               </Block>
             )}
 

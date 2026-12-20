@@ -48,14 +48,20 @@ Almost everything you'd want to change is in **`src/data/portfolioData.ts`**:
 
 If an image is missing, the card shows a designed placeholder poster instead of a broken image.
 
-### Make a project preview animate
+### Project videos (the playing prototypes)
 
-Each project's `preview` field controls the self-playing visual on its card and case study:
+Each project's `video` field (`clip('<name>', '<tint>')` in `portfolioData.ts`) points at
+`public/assets/projects/videos/<name>.mp4` and `<name>-poster.webp`. The tile and the case-study hero play it
+muted and looped, only while on screen; reduced-motion visitors see the poster.
 
-- `{ kind: 'scroll', src, url }` — one tall full-page screenshot that scrolls by itself in a browser frame.
-- `{ kind: 'slides', frames: [{ src, alt }], framed, url }` — several screens that advance on their own.
-  Set `framed: true` for raw screen captures (draws a browser frame); leave it off for images that already
-  have their own device/browser mockup.
+The videos are rendered from the real screens, not screen-recorded:
+
+1. Export the screens from Figma as PNG into a folder per project, e.g. `screens/habita/01-splash.png`
+   (phones at 1x, desktop pages 1280 px wide; tall pages are fine, they scroll).
+2. Add or edit that project's steps in `scripts/project-videos/drive.cjs`: the order of screens, where each tap
+   lands and how far to scroll.
+3. Run `node scripts/project-videos/drive.cjs screens public/assets/projects/videos habita`
+   (needs Playwright and ffmpeg).
 
 ### Visitor notes wall ("Leave your mark")
 
@@ -87,7 +93,8 @@ src/
     ui/                      SectionHeader, Reveal, Toast (+ copy helper), SmartImage
     FullScreenCaseStudy.tsx  case-study overlay (lazy-loaded)
     ResumeModal.tsx          résumé overlay (lazy-loaded)
-    ProjectPreview.tsx       self-playing project previews (auto-scroll page / slideshow)
+    ProjectTile.tsx          one project in the work grid
+    ProjectVideo.tsx         lazy, on-screen-only prototype video
     NotesWall.tsx            "Leave your mark" visitor notes wall
     FooterBalloons.tsx       poppable balloons in the footer
     InteractivePhotoBook.tsx, CompanyBricks.tsx, TestimonialCarousel.tsx,
@@ -109,9 +116,9 @@ Tokens live in `src/index.css` under `@theme` (colours, fonts, shadows). Bright 
 small text. Motion presets (springs, eases, reveal variants) are in `src/utils/motion.ts`. Everything respects
 `prefers-reduced-motion`.
 
-## Quality bar (Lighthouse, Nov 2026 build)
+## Quality bar (Lighthouse, Dec 2026 build)
 
 | | Performance | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
-| Mobile | 96 | 100 | 100 | 100 |
-| Desktop | 98 | 100 | 100 | 100 |
+| Mobile | 95 | 100 | 100 | 100 |
+| Desktop | 100 | 100 | 100 | 100 |

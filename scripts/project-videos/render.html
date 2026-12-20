@@ -1,0 +1,168 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; width: 1200px; height: 900px; overflow: hidden; }
+  body { position: relative; font-family: system-ui, sans-serif; }
+  #bg { position: absolute; inset: 0; }
+  .device { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  /* Phone */
+  .phone { width: 372px; height: 806px; border-radius: 58px; background: #0d0d0f; padding: 11px; box-sizing: border-box;
+    box-shadow: 0 40px 80px -30px rgba(20,15,10,.45), 0 18px 40px -20px rgba(20,15,10,.35), inset 0 0 0 1.5px #2b2b30; }
+  .phone .vp { position: relative; width: 100%; height: 100%; border-radius: 47px; overflow: hidden; background: #fff; }
+  .phone .island { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 104px; height: 30px; border-radius: 20px; background: #000; z-index: 20; }
+  /* Browser */
+  .browser { width: 1040px; border-radius: 16px; overflow: hidden; background: #fff;
+    box-shadow: 0 40px 80px -30px rgba(20,15,10,.40), 0 16px 36px -18px rgba(20,15,10,.30), 0 0 0 1px rgba(0,0,0,.06); }
+  .browser .bar { height: 40px; background: #F4F1EC; border-bottom: 1px solid rgba(0,0,0,.07); display: flex; align-items: center; padding: 0 16px; gap: 8px; }
+  .browser .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .browser .url { margin: 0 auto; transform: translateX(-30px); background: rgba(0,0,0,.05); border-radius: 8px; padding: 5px 18px; font-size: 13px; color: #55524c; }
+  .browser .vp { position: relative; width: 1040px; height: 650px; overflow: hidden; background: #fff; }
+  .scr { position: absolute; left: 0; top: 0; width: 100%; will-change: transform, opacity; }
+  .scr img { display: block; width: 100%; }
+  #cursor { position: absolute; left: 0; top: 0; width: 26px; height: 26px; z-index: 50; transform-origin: 3px 2px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  #ripple { position: absolute; z-index: 49; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 3px solid rgba(255,255,255,.95); box-shadow: 0 0 0 2px rgba(0,0,0,.15); opacity: 0; }
+  #finger { position: absolute; z-index: 50; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.55); border: 2px solid rgba(255,255,255,.95); box-shadow: 0 6px 18px rgba(0,0,0,.25); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="device" class="device"></div>
+<svg id="cursor" viewBox="0 0 26 26" style="opacity:0"><path d="M3 2 L3 21 L8 16.5 L11.5 24 L14.6 22.6 L11.2 15.2 L18 15.2 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<div id="ripple"></div>
+<div id="finger"></div>
+<script>
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+let TL = null; // computed timeline
+
+window.setup = async (cfg) => {
+  document.getElementById('bg').style.background =
+    `radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%), ${cfg.bg}`;
+  const dev = document.getElementById('device');
+  const phone = cfg.device === 'phone';
+  dev.className = 'device ' + (phone ? 'phone' : 'browser');
+  dev.innerHTML = phone
+    ? '<div class="vp"><div class="island"></div></div>'
+    : `<div class="bar"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span><span class="url">${cfg.url || ''}</span></div><div class="vp"></div>`;
+  const vp = dev.querySelector('.vp');
+  const imgs = [];
+  for (const s of cfg.steps) {
+    const wrap = document.createElement('div');
+    wrap.className = 'scr';
+    const img = new Image();
+    img.src = s.src;
+    wrap.appendChild(img);
+    vp.appendChild(wrap);
+    imgs.push({ wrap, img });
+  }
+  await Promise.all(imgs.map(({ img }) => (img.complete ? Promise.resolve() : new Promise((r) => (img.onload = r)))));
+  const vw = vp.clientWidth, vh = vp.clientHeight;
+  // Build the timeline
+  let t = 0;
+  const steps = cfg.steps.map((s, i) => {
+    const h = imgs[i].img.naturalHeight * (vw / imgs[i].img.naturalWidth);
+    const maxScroll = Math.max(0, h - vh) * (s.scrollTo ?? 1);
+    const st = { ...s, i, h, maxScroll, el: imgs[i].wrap };
+    st.start = t;
+    st.T = i === 0 ? 0 : 0.6;
+    t += st.T;
+    st.holdEnd = t += s.hold ?? (i === 0 ? 1.2 : 1.0);
+    st.D = maxScroll > 4 && s.scroll !== false ? clamp((maxScroll / vh) * 1.6, 1.4, 7) : 0;
+    st.scrollEnd = t += st.D;
+    if (st.D) t += 0.5;
+    const last = i === cfg.steps.length - 1;
+    st.tapStart = t;
+    if (!last) t += s.tap ? 1.05 : 0.15;
+    if (last) t += 1.3;
+    st.end = t;
+    return st;
+  });
+  TL = { steps, vw, vh, phone, loopT: 0.75, total: t + 0.75, cursorHome: [0.72, 0.78] };
+  return TL.total;
+};
+
+function scrollAt(st, t) {
+  if (!st.D) return 0;
+  return st.maxScroll * ease(clamp((t - st.holdEnd) / st.D, 0, 1));
+}
+
+window.render = (t) => {
+  const { steps, vw, vh, phone, total, loopT } = TL;
+  const dev = document.getElementById('device').getBoundingClientRect();
+  const vpRect = document.querySelector('.vp').getBoundingClientRect();
+  let k = steps.length - 1;
+  for (let i = 0; i < steps.length; i++) if (t >= steps[i].start) k = i;
+  const loopStart = total - loopT;
+  const lp = clamp((t - loopStart) / loopT, 0, 1);
+
+  steps.forEach((st) => { st.el.style.opacity = 0; st.el.style.zIndex = 0; });
+  const cur = steps[k];
+  const tp = cur.T ? clamp((t - cur.start) / cur.T, 0, 1) : 1;
+  const showScr = (st, x, y, op, z, dim) => {
+    st.el.style.transform = `translate(${x}px, ${y}px)`;
+    st.el.style.opacity = op;
+    st.el.style.zIndex = z;
+    st.el.style.filter = dim ? `brightness(${dim})` : 'none';
+  };
+  if (k > 0 && tp < 1) {
+    const prev = steps[k - 1];
+    const e = easeOut(tp);
+    if (phone) {
+      showScr(prev, -0.3 * vw * e, -prev.maxScroll, 1, 1, 1 - 0.15 * e);
+      showScr(cur, vw * (1 - e), 0, 1, 2);
+    } else {
+      showScr(prev, 0, -prev.maxScroll, 1 - e, 1);
+      showScr(cur, 0, 14 * (1 - e), e, 2);
+    }
+  } else {
+    showScr(cur, 0, -scrollAt(cur, t), 1, 1);
+  }
+  if (lp > 0) {
+    const first = steps[0];
+    if (phone) {
+      const e = easeOut(lp);
+      showScr(cur, -0.3 * vw * e, -scrollAt(cur, t), 1, 1, 1 - 0.15 * e);
+      showScr(first, vw * (1 - e), 0, 1, 3);
+    } else showScr(first, 0, 0, ease(lp), 3);
+  }
+
+  // Pointer: desktop cursor glides between tap points; phones show a fingertip on tap
+  const toPx = (p) => [vpRect.left + p[0] * vw, vpRect.top + p[1] * vh];
+  const cursor = document.getElementById('cursor');
+  const finger = document.getElementById('finger');
+  const ripple = document.getElementById('ripple');
+  // where the pointer rests before the current step's tap
+  const restOf = (i) => {
+    for (let j = i - 1; j >= 0; j--) if (steps[j].tap) return steps[j].tap;
+    return TL.cursorHome;
+  };
+  let pos = restOf(k), press = 0, rip = 0, fingerOp = 0;
+  if (cur.tap && t >= cur.tapStart && k < steps.length - 1) {
+    const m = clamp((t - cur.tapStart) / 0.65, 0, 1);
+    pos = [lerp(pos[0], cur.tap[0], ease(m)), lerp(pos[1], cur.tap[1], ease(m))];
+    const p = clamp((t - cur.tapStart - 0.65) / 0.4, 0, 1);
+    press = p > 0 ? Math.sin(p * Math.PI) : 0;
+    rip = p;
+    fingerOp = phone ? clamp((t - cur.tapStart - 0.35) / 0.3, 0, 1) * (1 - clamp((p - 0.6) / 0.4, 0, 1)) : 0;
+  } else if (k > 0 && steps[k - 1].tap) {
+    pos = steps[k - 1].tap;
+  }
+  if (lp > 0) pos = [lerp(pos[0], TL.cursorHome[0], ease(lp)), lerp(pos[1], TL.cursorHome[1], ease(lp))];
+  const [px, py] = toPx(pos);
+  if (!phone) {
+    cursor.style.opacity = 1;
+    cursor.style.transform = `translate(${px - 3}px, ${py - 2}px) scale(${1 - 0.18 * press})`;
+  }
+  finger.style.opacity = fingerOp;
+  finger.style.transform = `translate(${px}px, ${py}px) scale(${1 - 0.2 * press})`;
+  ripple.style.opacity = rip > 0 && rip < 1 ? (1 - rip) * 0.9 : 0;
+  ripple.style.transform = `translate(${px}px, ${py}px) scale(${0.4 + rip * 1.2})`;
+};
+</script>
+</body>
+</html>

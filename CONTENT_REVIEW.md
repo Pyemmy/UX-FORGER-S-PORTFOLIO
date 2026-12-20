@@ -28,7 +28,10 @@ All values live in `src/data/portfolioData.ts` unless noted.
 | 13 | +74% dwell time · 88% interaction rate · < 240 KB | Vale | 729–731 | No | |
 | 14 | 41% projected default reduction · 4 languages · tier 2 & 3 cities | SmartAjo | 775–777 | No | |
 | 15 | 1 tap to SOS · 18:1 contrast · < 3 s logging | CareCell | 820–822 | No | |
-| 16 | +64% engagement · 100% facilitator approval · 4.8/5 playtest | Pivot | 865–867 | No | |
+
+New this round: Habita, Novaro, Orin AI and Maison Ozo use only figures from your own Figma case-study pages
+(screen counts, timelines, the Habita rent maths, the storefront review). Orin AI and Novaro are labelled as
+practice/fictional briefs, as your case studies say. CartFlow has no metrics because its file has no case study.
 
 Already backed by your CV (no action needed): 1st Runner Up out of 14 teams, Honourable Mention + ₦100,000,
 3-hour QuickBill build, 5-hour FORGE build, 36-hour BabaSika sprint, 92M informal workers, 10+ hackathons,
@@ -65,8 +68,8 @@ Until you send them, the current three stay up.
       Which one should visitors use?
 - [ ] **Social links.** I couldn't open these from my environment, so please click each once on the live site:
       `linkedin.com/in/owoade-opeyemi`, `x.com/theuxforger`, `github.com/theuxforger`, `wa.me/2348107522288`.
-- [ ] **Screenshots for Vale, SmartAjo, CareCell, Pivot.** Each currently shows a designed placeholder poster.
-      Drop a 1600 px-wide `.webp` in `public/assets/projects/` and set `mockupImage` (see README).
+- [ ] **Pivot.** The project is removed from the work section. Pivot still appears in About ("Right now"),
+      the experience bricks and the experience list. Remove those too, or keep them?
 - [ ] **Booking link.** "Book a call" buttons scroll to the contact section. If you have Calendly or Cal.com,
       send the link and they'll open it instead.
 

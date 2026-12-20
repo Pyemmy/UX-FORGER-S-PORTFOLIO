@@ -39,13 +39,10 @@ export interface ProjectItem {
   /** Extra screens shown in the case study gallery. */
   gallery?: { src: string; alt: string }[];
   /**
-   * Self-playing preview on the project card and case-study hero.
-   * - scroll: one tall full-page screenshot that scrolls by itself inside a browser frame
-   * - slides: several screens that advance on their own (framed = draw a browser frame around raw screens)
+   * Looping walkthrough of the real prototype (rendered from the Figma screens or live-site captures).
+   * Plays on the project tile and the case-study hero. `tint` is the tile background behind it.
    */
-  preview?:
-    | { kind: 'scroll'; src: string; url?: string }
-    | { kind: 'slides'; frames: { src: string; alt: string }[]; framed?: boolean; url?: string };
+  video?: { src: string; poster: string; tint: string };
   numberIndex?: string;
   displayTitle?: string;
   displayCategory?: string;
@@ -189,7 +186,13 @@ export const CAPABILITIES: CapabilityItem[] = [
   },
 ];
 
-export const PROJECTS: ProjectItem[] = [
+const clip = (name: string, tint: string) => ({
+  src: `/assets/projects/videos/${name}.mp4`,
+  poster: `/assets/projects/videos/${name}-poster.webp`,
+  tint,
+});
+
+const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'qualityhub',
     slug: 'qualityhub',
@@ -217,17 +220,7 @@ export const PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/qualityhub-s3.webp', alt: 'Tracking a complaint through its resolution timeline' },
       { src: '/assets/projects/qualityhub-s4.webp', alt: '“Where do I go?” service directory for campus issues' },
     ],
-    preview: {
-      kind: 'slides',
-      framed: true,
-      url: 'qas-servicom-compliance-platform.vercel.app',
-      frames: [
-        { src: '/assets/projects/qualityhub-s1.webp', alt: 'QualityHub student hub' },
-        { src: '/assets/projects/qualityhub-s2.webp', alt: 'Lodge a complaint' },
-        { src: '/assets/projects/qualityhub-s3.webp', alt: 'Track complaints' },
-        { src: '/assets/projects/qualityhub-s4.webp', alt: 'Service directory' },
-      ],
-    },
+    video: clip('qualityhub', '#D7E8E3'),
     numberIndex: '01',
     displayTitle: 'QualityHub',
     displayCategory: 'Institutional Compliance Platform',
@@ -326,18 +319,8 @@ export const PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/babasika-s3.webp', alt: 'Conversational onboarding in the WhatsApp flow' },
       { src: '/assets/projects/babasika-s4.webp', alt: 'Offline USSD flow for feature phones' },
     ],
-    preview: {
-      kind: 'slides',
-      framed: true,
-      url: 'baba-sika.vercel.app',
-      frames: [
-        { src: '/assets/projects/babasika-s1.webp', alt: 'BabaSika landing' },
-        { src: '/assets/projects/babasika-s2.webp', alt: 'Saver dashboard' },
-        { src: '/assets/projects/babasika-s3.webp', alt: 'WhatsApp onboarding' },
-        { src: '/assets/projects/babasika-s4.webp', alt: 'USSD flow' },
-      ],
-    },
     liveUrl: 'https://baba-sika.vercel.app/',
+    video: clip('babasika', '#F3E2BF'),
     numberIndex: '02',
     displayTitle: 'BabaSika',
     displayCategory: 'Conversational Pension Web App & USSD',
@@ -414,15 +397,15 @@ export const PROJECTS: ProjectItem[] = [
     technologies: ['Mobile UI/UX', 'Figma', 'Design Systems', 'Fintech Architecture'],
     mockupImage: '/assets/projects/pocketa.webp',
     gallery: [
-      { src: '/assets/projects/pocketa-2.webp', alt: 'Pocketa savings goals and money-left screens' },
+      { src: '/assets/projects/screens/pocketa/onboarding.webp', alt: "Onboarding: “Know what you actually have”" },
+      { src: '/assets/projects/screens/pocketa/home.webp', alt: "Home: money left this month" },
+      { src: '/assets/projects/screens/pocketa/balance.webp', alt: "Balance details" },
+      { src: '/assets/projects/screens/pocketa/expense-amount.webp', alt: "Record an expense: the keypad opens focused" },
+      { src: '/assets/projects/screens/pocketa/expense-saved.webp', alt: "Expense saved" },
+      { src: '/assets/projects/screens/pocketa/goals.webp', alt: "Savings goals" },
+      { src: '/assets/projects/screens/pocketa/goal-created.webp', alt: "Goal created" },
     ],
-    preview: {
-      kind: 'slides',
-      frames: [
-        { src: '/assets/projects/pocketa.webp', alt: 'Pocketa goals and money-left screens' },
-        { src: '/assets/projects/pocketa-2.webp', alt: 'Pocketa savings goal detail' },
-      ],
-    },
+    video: clip('pocketa', '#D6ECDF'),
     numberIndex: '03',
     displayTitle: 'Pocketa',
     displayCategory: 'Mobile Application',
@@ -496,22 +479,19 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Founding Product Designer (Part-Time)',
     clientOrOrg: 'Ventics AI Inc.',
     technologies: ['Generative AI UX', 'Figma', 'Interactive Prototypes', 'Conversion Optimization'],
+    video: clip('ventics', '#EEE0D0'),
     numberIndex: '04',
     displayTitle: 'Ventics AI',
     displayCategory: 'Generative AI Web Experience',
     mockupImage: '/assets/projects/ventics-ai.webp',
     gallery: [
-      { src: '/assets/projects/ventics-ai-2.webp', alt: 'Ventics AI landing page hero on a desktop browser' },
-      { src: '/assets/projects/ventics-ai-3.webp', alt: 'Ventics AI waitlist page' },
+      { src: '/assets/projects/screens/ventics-ai/landing.webp', alt: "Landing page" },
+      { src: '/assets/projects/screens/ventics-ai/login.webp', alt: "Sign in" },
+      { src: '/assets/projects/screens/ventics-ai/onboarding-1.webp', alt: "Onboarding: upload your room" },
+      { src: '/assets/projects/screens/ventics-ai/dashboard.webp', alt: "Workspace" },
+      { src: '/assets/projects/screens/ventics-ai/generating.webp', alt: "Choosing a style" },
+      { src: '/assets/projects/screens/ventics-ai/result.webp', alt: "Generated designs" },
     ],
-    preview: {
-      kind: 'slides',
-      frames: [
-        { src: '/assets/projects/ventics-ai.webp', alt: 'Ventics AI landing page' },
-        { src: '/assets/projects/ventics-ai-2.webp', alt: 'Ventics AI hero on desktop' },
-        { src: '/assets/projects/ventics-ai-3.webp', alt: 'Ventics AI waitlist' },
-      ],
-    },
     editorialSummary:
       'An AI interior staging platform that turns rough room photos into photorealistic decor in seconds.',
     myRoleTitle: 'Founding Product Designer',
@@ -576,6 +556,7 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Product Designer & AI Engineer',
     clientOrOrg: 'Wetech x NexaScale Hackathon',
     technologies: ['Google AI Studio', 'Render', 'Node.js', 'WhatsApp Webhook'],
+    video: clip('quickbill', '#DAEFE5'),
     numberIndex: '05',
     displayTitle: 'QuickBill',
     displayCategory: 'WhatsApp Automation Tool',
@@ -584,7 +565,6 @@ export const PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/quickbill-2.webp', alt: 'QuickBill landing page: “Invoice. Verify. Get Paid Faster.”' },
       { src: '/assets/projects/quickbill-page.webp', alt: 'The full QuickBill landing page' },
     ],
-    preview: { kind: 'scroll', src: '/assets/projects/quickbill-page.webp', url: 'quickbill-m-cord.onrender.com' },
     editorialSummary:
       'A voice-driven WhatsApp invoicing tool for solo bakers, artisans and vendors, built in three hours.',
     myRoleTitle: 'Product Designer & AI Engineer',
@@ -630,8 +610,12 @@ export const PROJECTS: ProjectItem[] = [
     clientOrOrg: 'Self-Initiated Build Sprint',
     technologies: ['React', 'Motion', 'Vercel', 'Tailwind CSS'],
     mockupImage: '/assets/projects/forge-ai.webp',
-    gallery: [{ src: '/assets/projects/forge-ai-page.webp', alt: 'The FORGE landing page, from idea to shipped product' }],
-    preview: { kind: 'scroll', src: '/assets/projects/forge-ai-page.webp', url: 'forge-ai-ebon-six.vercel.app' },
+    gallery: [
+      { src: '/assets/projects/screens/forge-ai/home.webp', alt: "Forge Academy home page" },
+      { src: '/assets/projects/screens/forge-ai/page.webp', alt: "Enrolment: choose your programme" },
+      { src: '/assets/projects/screens/forge-ai/page.webp', alt: "Enrolment: referral code and order summary" },
+    ],
+    video: clip('forge', '#E6DED3'),
     numberIndex: '06',
     displayTitle: 'FORGE',
     displayCategory: 'AI Product Engineer · Landing Experience',
@@ -679,6 +663,7 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Product Designer & Creative Technologist',
     clientOrOrg: 'Creative Lab Sprint',
     technologies: ['React', 'CSS Illumination', 'Sound FX', 'Vercel'],
+    video: clip('vale', '#F0DFD6'),
     numberIndex: '07',
     mockupImage: '/assets/projects/vale.webp',
     gallery: [
@@ -686,16 +671,6 @@ export const PROJECTS: ProjectItem[] = [
       { src: '/assets/projects/vale-s2.webp', alt: 'Lighting the wick warms the whole page' },
       { src: '/assets/projects/vale-s4.webp', alt: 'Each scent shifts the room’s colour temperature' },
     ],
-    preview: {
-      kind: 'slides',
-      framed: true,
-      url: 'vale-h7ne.vercel.app',
-      frames: [
-        { src: '/assets/projects/vale.webp', alt: 'Vale, unlit' },
-        { src: '/assets/projects/vale-s2.webp', alt: 'Vale, candle lit' },
-        { src: '/assets/projects/vale-s4.webp', alt: 'Vale, a new scent' },
-      ],
-    },
     displayTitle: 'Vale',
     displayCategory: 'Experiential Candle Website',
     editorialSummary:
@@ -741,10 +716,10 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Lead UX Strategist',
     clientOrOrg: 'Fintech Community Challenge',
     technologies: ['Fintech Architecture', 'Figma', 'USSD Journeys', 'Risk Scoring UX'],
+    video: clip('smartajo', '#E2ECDD'),
     numberIndex: '08',
     mockupImage: '/assets/projects/smartajo.webp',
     gallery: [{ src: '/assets/projects/smartajo-page.webp', alt: 'The full Smart Ajo landing page' }],
-    preview: { kind: 'scroll', src: '/assets/projects/smartajo-page.webp', url: 'smartajo-seven.vercel.app' },
     displayTitle: 'SmartAjo',
     displayCategory: 'Fintech Trust Layer · WhatsApp & USSD',
     editorialSummary:
@@ -789,6 +764,16 @@ export const PROJECTS: ProjectItem[] = [
     role: 'Product Designer & User Researcher',
     clientOrOrg: 'Healthcare Community Initiative',
     technologies: ['Mobile Health UX', 'Figma', 'Accessibility (WCAG AAA)', 'Emergency Triggers'],
+    gallery: [
+      { src: '/assets/projects/screens/carecell/onboarding.webp', alt: "Onboarding" },
+      { src: '/assets/projects/screens/carecell/dashboard.webp', alt: "Dashboard: today’s health status" },
+      { src: '/assets/projects/screens/carecell/monitor.webp', alt: "Daily monitoring" },
+      { src: '/assets/projects/screens/carecell/log-pain.webp', alt: "Logging a pain episode" },
+      { src: '/assets/projects/screens/carecell/crisis-help.webp', alt: "Crisis help: nearest clinic and first-aid guidance" },
+      { src: '/assets/projects/screens/carecell/trends.webp', alt: "Trends and personalised tips" },
+      { src: '/assets/projects/screens/carecell/insight.webp', alt: "Health insights" },
+    ],
+    video: clip('carecell', '#F4DED7'),
     numberIndex: '09',
     displayTitle: 'CareCell',
     displayCategory: 'Healthcare Mobile App',
@@ -817,52 +802,346 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    id: 'pivot-proj',
-    slug: 'pivot',
-    monogram: 'PV',
-    folderTab: '📁 #10 · PIVOT',
-    folderBg: '#4F46E5',
+    id: 'habita-proj',
+    slug: 'habita',
+    monogram: 'HB',
+    folderTab: '📁 HABITA',
+    folderBg: '#4B3A6B',
     folderText: '#FFFFFF',
-    badgeKicker: 'THERAPEUTIC GAME UX · PRODUCT DESIGNER',
-    title: 'Gamifying addiction recovery through therapeutic play',
-    subtitle: 'Pivot: The Resilience Board Game UX',
+    badgeKicker: 'PROPTECH · MOBILE · SOLO',
+    title: 'Monthly rent for Lagos tenants, without the wahala',
+    subtitle: 'Habita: verified homes and monthly rent, end to end',
     category: 'Product Case Study',
-    tagline: 'Product Designer · Dec 2025 – Present',
-    awardOrBadge: '🎲 THERAPEUTIC GAME UX',
-    featured: false,
-    year: '2025',
-    role: 'Product Designer & Systems Architect',
-    clientOrOrg: 'Pivot Youth Rehabilitation Initiative',
-    technologies: ['Therapeutic UX', 'Game Systems', 'Physical & Digital Tokens', 'Emotional Accessibility'],
-    numberIndex: '10',
-    displayTitle: 'Pivot',
-    displayCategory: 'Therapeutic Board Game',
+    tagline: 'Product design · 7 days · solo',
+    featured: true,
+    buildDuration: '7 days, solo',
+    year: '2026',
+    role: 'Product designer (UI/UX)',
+    clientOrOrg: 'Practice brief · Lagos rental market',
+    technologies: ['Figma', 'iOS (402 × 874)', 'Prototyping'],
+    mockupImage: '/assets/projects/videos/habita-poster.webp',
+    gallery: [
+      { src: '/assets/projects/screens/habita/onboarding.webp', alt: "Onboarding: “Your next chapter”" },
+      { src: '/assets/projects/screens/habita/home.webp', alt: "Home: move in for one month’s rent" },
+      { src: '/assets/projects/screens/habita/search.webp', alt: "Search: verified homes only, filtered by budget" },
+      { src: '/assets/projects/screens/habita/listing.webp', alt: "Listing: verified in person, with the date and the officer" },
+      { src: '/assets/projects/screens/habita/verification.webp', alt: "Verification record: what was checked, and when" },
+      { src: '/assets/projects/screens/habita/rent-plan.webp', alt: "Rent plan: three ways to pay, with every cost shown" },
+      { src: '/assets/projects/screens/habita/checkout.webp', alt: "First payment: the full breakdown before you pay" },
+      { src: '/assets/projects/screens/habita/success.webp', alt: "Paid: what happens next, step by step" },
+    ],
+    video: clip('habita', '#E3DDEC'),
+    displayTitle: 'Habita',
+    displayCategory: 'Rental Mobile App',
     editorialSummary:
-      'A cooperative board game that turns addiction recovery into supportive group play, designed with therapeutic UX.',
-    myRoleTitle: 'Product Designer & Systems Architect',
+      'Pay Lagos rent monthly instead of a year up front, on homes an officer has actually visited.',
+    myRoleTitle: 'Product designer (UI/UX)',
     shortDescription:
-      'Designing a cooperative board game that guides youth drug addiction recovery, applying therapeutic UX principles, emotional accessibility, and supportive game mechanics.',
+      'A mobile app for Lagos tenants: browse homes that were verified in person, see exactly what was checked, and pay rent monthly with every cost shown before you commit.',
     problem:
-      'Clinical rehabilitation therapy sessions often feel punitive, clinical, or intimidating for youth navigating substance abuse recovery.',
+      'Renting in Lagos usually means paying a full year up front, plus agent and other fees, for a home you have seen once. Listings carry “verified” badges that nobody can check, and the alternatives to paying up front are financing plans whose real cost is hard to see.',
     solution:
-      'Designed a cooperative board game that gamifies relapse prevention strategies, emotional check-ins, and mutual peer accountability through structured group play.',
+      'I designed the full tenant flow, from search to the first payment, around two ideas. A verification record replaces the trust badge: who visited, when, and what they checked. And every way to pay is shown side by side with its total for the year, so monthly rent is a clear choice rather than a hidden loan. The landlord side is included too.',
+    constraints: [
+      'Seven days, solo, mobile first',
+      'Every claim of “verified” had to be backed by a record the tenant can open',
+    ],
+    tradeoffs: [
+      'Replaced trust badges with a verification record: the date, the officer and each check, with times',
+      'Put all three ways to pay on one screen, each with its total over the year, instead of steering people to one plan',
+    ],
     metrics: [
-      { label: 'ENGAGEMENT LIFT', value: '+64% Lift' },
-      { label: 'FACILITATOR SCORE', value: '100% Approval' },
-      { label: 'PLAYTEST SCORE', value: '4.8 / 5.0' },
+      { label: 'Timeline', value: '7 days' },
+      { label: 'Platform', value: 'iOS' },
+      { label: 'Team', value: 'Solo' },
     ],
-    deliverables: [
-      'Emotional Accessibility & Therapeutic Principles Guide',
-      'Game Board Topology & Safe-Zone Milestone Map',
-      'Trigger vs Resilience Action Card System',
-      'Facilitator Companion Manual',
-    ],
-    wireframeHighlights: [
-      'Safe-Zone Progression Board Layout',
-      'Coping Strategy Deck UI & Card Logic',
+    deliverables: ['Tenant flow from search to first payment', 'Verification record', 'Rent plan comparison', 'Landlord side', 'Clickable prototype'],
+    wireframeHighlights: ['Verification record', 'Rent plan comparison'],
+    caseStudySections: [
+      {
+        title: 'Verified means you can see the check',
+        subtitle: 'A record instead of a badge',
+        content: [
+          'Every home in Habita has been visited in person. Instead of a green tick, the listing links to the record of that visit: the officer, the date, and each thing they checked, from the door being opened by the caretaker to the borehole running at the visit.',
+        ],
+      },
+      {
+        title: 'The whole cost, before you choose',
+        subtitle: 'Same home, same landlord, three ways to pay',
+        content: [
+          'Rent plan puts the options side by side with their total for the year: ₦3.6M up front, ₦3,780,000 with Habita monthly (₦180,000 more), or rent financing elsewhere at about ₦4.34M to ₦5.15M depending on the monthly rate. The first payment screen then breaks down every line, including the fees that are zero.',
+        ],
+      },
     ],
   },
+  {
+    id: 'novaro-proj',
+    slug: 'novaro',
+    monogram: 'NV',
+    folderTab: '📁 NOVARO',
+    folderBg: '#5E1426',
+    folderText: '#FFFFFF',
+    badgeKicker: 'FINTECH · BUSINESS BANKING',
+    title: 'A business bank that settles the day you sell',
+    subtitle: 'Novaro: business banking for busy shop owners',
+    category: 'Product Case Study',
+    tagline: 'Product design · 7 days · with a brand identity designer',
+    featured: true,
+    buildDuration: '7 days · 30 Nov – 6 Dec 2026',
+    year: '2026',
+    role: 'Product designer (UI/UX)',
+    clientOrOrg: 'Fictional client · design sprint',
+    technologies: ['Figma', 'Design tokens', 'Prototyping'],
+    mockupImage: '/assets/projects/videos/novaro-poster.webp',
+    gallery: [
+      { src: '/assets/projects/screens/novaro/welcome.webp', alt: "Welcome: “Banking for your business.”" },
+      { src: '/assets/projects/screens/novaro/home.webp', alt: "Home: today’s takings and the hour they land, with the balance beneath" },
+      { src: '/assets/projects/screens/novaro/home-swipe.webp', alt: "Home, swiped: settling today, by 4:00 pm" },
+      { src: '/assets/projects/screens/novaro/recipient.webp', alt: "Send: recipient name confirmed by the bank before you type an amount" },
+      { src: '/assets/projects/screens/novaro/amount.webp', alt: "Amount: the fee and free transfers left are shown up front" },
+      { src: '/assets/projects/screens/novaro/review.webp', alt: "Review: everything checked before sliding to send" },
+      { src: '/assets/projects/screens/novaro/sent.webp', alt: "Sent: a receipt that stays, with a reference and the new balance" },
+      { src: '/assets/projects/screens/novaro/invoice.webp', alt: "Invoice: tracked after it is sent" },
+      { src: '/assets/projects/screens/novaro/cards.webp', alt: "Cards" },
+    ],
+    video: clip('novaro', '#EFD9DC'),
+    displayTitle: 'Novaro',
+    displayCategory: 'Business Banking App',
+    editorialSummary:
+      'Leads with when today’s takings land, not just the balance, and is honest about fees and failed transfers.',
+    myRoleTitle: 'Product designer (UI/UX)',
+    shortDescription:
+      'A week-long sprint for a fictional client: a business banking app a busy shop owner would use every day, in a market where five good apps are already on their phone.',
+    problem:
+      'PalmPay, OPay, Kuda, Moniepoint and Paystack are already on these phones, and they are well made. People do not leave a banking app because the dashboard is ugly. They leave the day money leaves their balance, never arrives, and no one will tell them where it is.',
+    solution:
+      'I spent the first day reading what people say when these apps go wrong, and found five failures I could document. Each became a screen: home leads with when today’s money lands, fees and limits show before you type an amount, KYC starts with BVN alone, and receipts and invoices keep their proof instead of vanishing with a toast.',
+    constraints: ['Seven days', 'Brand identity arrived on day four, from a partner designer', 'Every empty, loading, error and success state drawn'],
+    tradeoffs: [
+      'Led the home screen with “settling today, lands by 4:00 pm” and moved the balance beneath it, inside the same card',
+      'Showed the fee and the limit before the amount is typed, not as an error after',
+    ],
+    metrics: [
+      { label: 'Screens', value: '33' },
+      { label: 'Overlay states', value: '27' },
+      { label: 'Prototype flows', value: '6' },
+    ],
+    deliverables: ['33 screens and 27 overlay states', '6 prototype flows', 'Token set and type ramp', 'Case study'],
+    wireframeHighlights: ['Settlement-first home', 'Fees up front', 'Tiered KYC'],
+    caseStudySections: [
+      {
+        title: 'Five failures I could document',
+        subtitle: 'Research before pixels',
+        content: [
+          'Failed transfers that become your second job, homes that open on a balance but never on when money lands, fees that turn up after you tap send, KYC that asks for everything before you can trade, and proof that disappears with the toast. Each one is cited in the case study, and each one became a screen.',
+        ],
+      },
+      {
+        title: 'The bet',
+        subtitle: 'Lead with when the money lands',
+        content: [
+          'A shop owner already knows roughly what is in the account. What they cannot find out anywhere is whether today’s ₦386,500 is spendable at 4pm or on Monday. That decides whether they restock tonight, so the hero answers it first.',
+        ],
+      },
+      {
+        title: 'Seven days, in order',
+        content: [
+          'Day 1 read the market. Day 2 listed every screen before drawing one. Day 3 wireframes and two visual directions. Day 4 the brand arrived and high fidelity began. Days 5–6 screens, states and the system. Day 7 the prototype, audited in code, and the presentation.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'orin-proj',
+    slug: 'orin-ai',
+    monogram: 'OR',
+    folderTab: '📁 ORIN AI',
+    folderBg: '#E8742A',
+    folderText: '#1E1915',
+    badgeKicker: 'AI PRODUCT · WEB APP',
+    title: 'Teaching a shop owner to trust an AI with her customers',
+    subtitle: 'Orin AI: an AI agent that answers customers on WhatsApp',
+    category: 'Product Case Study',
+    tagline: 'Product design · 7 days · solo',
+    featured: true,
+    buildDuration: '7 days, solo',
+    year: '2026',
+    role: 'UI/UX and product design',
+    clientOrOrg: 'Orin AI · fictional brief',
+    technologies: ['Figma', 'Claude', 'Light & dark · WCAG AA'],
+    mockupImage: '/assets/projects/videos/orin-poster.webp',
+    gallery: [
+      { src: '/assets/projects/screens/orin/connect-whatsapp.webp', alt: "Onboarding, step 1: connect WhatsApp" },
+      { src: '/assets/projects/screens/orin/teach-orin.webp', alt: "Step 2: teach Orin your prices" },
+      { src: '/assets/projects/screens/orin/go-live.webp', alt: "Step 3: test Orin yourself, then go live" },
+      { src: '/assets/projects/screens/orin/inbox-handover.webp', alt: "Inbox: a chat Orin handed over, with the reason" },
+      { src: '/assets/projects/screens/orin/inbox-replying.webp', alt: "Inbox: the team replying, Orin paused in this chat" },
+      { src: '/assets/projects/screens/orin/inbox-handed-back.webp', alt: "Inbox: handed back, and Orin knows what was said" },
+      { src: '/assets/projects/screens/orin/agent-setup.webp', alt: "Agent setup: rules in the owner’s own words" },
+      { src: '/assets/projects/screens/orin/analytics.webp', alt: "Analytics: the week in one sentence" },
+    ],
+    video: clip('orin', '#EDE3D6'),
+    displayTitle: 'Orin AI',
+    displayCategory: 'AI Agent Web App',
+    editorialSummary:
+      'Set up an AI agent on WhatsApp in under five minutes, see exactly what it says, and take over any chat with one tap.',
+    myRoleTitle: 'UI/UX and product design',
+    shortDescription:
+      'A web app for business owners to set up Orin, an AI agent that answers customers on WhatsApp, watch it work, and step in when it matters. Desktop and mobile, light and dark.',
+    problem:
+      'A shop owner loses sales at 11pm, but she still does not want a robot speaking for her. For a pharmacy, the nightmare is not a wrong price, it is dosage advice. And one interface has to serve a calm, non-technical owner and a team lead running six agents.',
+    solution:
+      'I designed four surfaces: a three-step onboarding, a shared inbox where Orin and the team work the same queue, an agent setup page written in the owner’s own words, and analytics that open with a sentence instead of a chart. Then a full light and dark theme and a clickable prototype of the whole loop.',
+    constraints: [
+      'A practice brief: Orin AI, Mama Tobi’s Pharmacy and everyone named are fictional',
+      'The brief banned sparkles, glowing orbs, gradients and robot heads',
+      'Every text pairing passes WCAG AA in light and dark',
+    ],
+    tradeoffs: [
+      'Show the seam: every handover says, in a sentence, why Orin stepped back and which rule caused it',
+      'One shared queue for Orin and the team instead of a bot console and a human console',
+    ],
+    metrics: [
+      { label: 'Screens', value: '22' },
+      { label: 'Setup', value: '< 5 min' },
+      { label: 'Themes', value: 'Light + dark' },
+    ],
+    deliverables: ['Onboarding', 'Shared inbox', 'Agent setup', 'Analytics', 'Light and dark themes', 'Clickable prototype'],
+    wireframeHighlights: ['Take over and hand back', 'Handover reasons'],
+    caseStudySections: [
+      {
+        title: 'Sold on speed, bought on trust',
+        content: [
+          'A 14-day trial is not won by four-second replies. It is won the first time she watches Orin answer a customer correctly, and the first time she watches it refuse to answer and call her instead. So I designed for the second thing.',
+        ],
+        takeaways: ['Show the seam', 'Her shop, her rules', 'Her hand, not her desk'],
+      },
+      {
+        title: 'One tap in, one tap out',
+        content: [
+          'Orange means a chat needs you, peach means Orin is on it, green means your team is replying, and each status also has its own icon and words. When the team hands a chat back, Orin picks up with what the pharmacist said already in its summary.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'maison-ozo-proj',
+    slug: 'maison-ozo',
+    monogram: 'MO',
+    folderTab: '📁 MAISON OZO',
+    folderBg: '#8A3B1E',
+    folderText: '#FFFFFF',
+    badgeKicker: 'E-COMMERCE · LUXURY FASHION',
+    title: 'Selling a jacket that took fourteen days to weave',
+    subtitle: 'Maison Ozo: a pre-order launch for a Lagos fashion house',
+    category: 'Product Case Study',
+    tagline: 'Product design · 7 days · COC2 design brief',
+    featured: true,
+    buildDuration: '7 days · 7 – 13 Dec 2026',
+    year: '2026',
+    role: 'Product designer (UI/UX)',
+    clientOrOrg: 'Maison Ozo, Lagos · COC2 design brief',
+    technologies: ['Figma', 'Responsive web', 'Prototyping'],
+    mockupImage: '/assets/projects/videos/maison-ozo-poster.webp',
+    gallery: [
+      { src: '/assets/projects/screens/maison-ozo/home.webp', alt: "Home: the Terrain launch, with pieces dealt forward like a hand of cards" },
+      { src: '/assets/projects/screens/maison-ozo/collection.webp', alt: "Collection: all of Terrain, with prices in the shopper’s currency" },
+      { src: '/assets/projects/screens/maison-ozo/product.webp', alt: "Product: duties, delivery and arrival date sit right under the price" },
+      { src: '/assets/projects/screens/maison-ozo/bag.webp', alt: "Bag: a pre-order and an in-stock piece share one bag, as two shipments" },
+      { src: '/assets/projects/screens/maison-ozo/checkout.webp', alt: "Checkout: one charge for both shipments" },
+      { src: '/assets/projects/screens/maison-ozo/confirmed.webp', alt: "Confirmed: one receipt, two arrival dates" },
+    ],
+    video: clip('maison-ozo', '#EADBC8'),
+    displayTitle: 'Maison Ozo',
+    displayCategory: 'Luxury E-commerce Website',
+    editorialSummary:
+      'A storefront where a shopper in London or Lagos sees the craft, and the full price to her door, before she pays.',
+    myRoleTitle: 'Product designer (UI/UX)',
+    shortDescription:
+      'The storefront for Terrain, twenty-four hand-woven aso-oke and adire pieces launching as a pre-order: home, collection, product, bag and checkout, on desktop and mobile, in naira, dollars and pounds.',
+    problem:
+      'The clothes were luxury; the shopping was not yet. I walked seven storefronts end to end, four Nigerian peers and three global benchmarks. None estimated duties before checkout, pre-order was a dead end, the craft story lived on the About page, and sold-out sizes still showed live buttons.',
+    solution:
+      'Every finding became a rule. The duties-paid price, in naira, dollars or pounds, sits on the product and in the bag. Pre-order and in-stock pieces share one bag: two shipments, one charge. Provenance lives on every product, with a page called The Cloth. Sold-out states are honest, and booking a fitting takes three steps.',
+    constraints: ['Seven days', 'Palette and logo supplied by the brief', 'Desktop and mobile'],
+    tradeoffs: [
+      'Duties, delivery and the arrival date sit under the price, before the bag, not after the card is charged',
+      'One bag, two shipments, one charge, instead of making shoppers empty the bag to pre-order',
+    ],
+    metrics: [
+      { label: 'Screens', value: '29' },
+      { label: 'Prototype flows', value: '4' },
+      { label: 'Storefronts reviewed', value: '7' },
+    ],
+    deliverables: ['29 screens, desktop and mobile', '5 overlays and sheets', '4 prototype flows', 'Competitive review of 7 storefronts'],
+    wireframeHighlights: ['Landed price on the product page', 'Split shipments in one bag'],
+    caseStudySections: [
+      {
+        title: 'The question I tested every screen against',
+        content: [
+          'How might a shopper anywhere buy a $480 hand-woven jacket from Lagos with the same confidence as buying from The Row, while the site still feels like a quiet gallery of the cloth?',
+        ],
+      },
+      {
+        title: 'The difference, in one receipt',
+        content: [
+          'At a typical store, a London buyer sees £380 plus shipping “calculated at checkout” and duties “on delivery”, and the courier asks for the rest at her door. At Maison Ozo she sees £380 with free worldwide shipping, import duties included, and an arrival date. Nothing is collected at the door.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cartflow-proj',
+    slug: 'cartflow',
+    monogram: 'CF',
+    folderTab: '📁 CARTFLOW',
+    folderBg: '#3E9B47',
+    folderText: '#FFFFFF',
+    badgeKicker: 'E-COMMERCE · MOBILE',
+    title: 'A simple grocery app, from browsing to checkout',
+    subtitle: 'CartFlow: grocery shopping app',
+    category: 'Product Case Study',
+    tagline: 'Mobile UI design',
+    featured: false,
+    year: '2026',
+    role: 'Product designer (UI/UX)',
+    clientOrOrg: 'Personal project',
+    technologies: ['Figma', 'Mobile UI'],
+    mockupImage: '/assets/projects/videos/cartflow-poster.webp',
+    gallery: [
+      { src: '/assets/projects/screens/cartflow/home.webp', alt: "Home: search and shop by category" },
+      { src: '/assets/projects/screens/cartflow/vegies.webp', alt: "Category: browsing produce" },
+      { src: '/assets/projects/screens/cartflow/add-to-cart.webp', alt: "Product: details and add to cart" },
+      { src: '/assets/projects/screens/cartflow/cart.webp', alt: "Cart: quantities and totals" },
+      { src: '/assets/projects/screens/cartflow/checkout.webp', alt: "Checkout: address and payment on one screen" },
+      { src: '/assets/projects/screens/cartflow/profile.webp', alt: "Profile: orders, details and addresses" },
+    ],
+    video: clip('cartflow', '#DDEFD6'),
+    displayTitle: 'CartFlow',
+    displayCategory: 'Grocery Shopping App',
+    editorialSummary: 'Browse by category, add to cart and check out, with address and payment on one screen.',
+    myRoleTitle: 'Product designer (UI/UX)',
+    shortDescription:
+      'A grocery shopping app covering the core flow: search and browse by category, product details, cart, checkout and profile.',
+    problem: 'Grocery apps often bury the basics under promotions. CartFlow focuses on the shortest path from finding an item to paying for it.',
+    solution:
+      'A home screen with search and category chips, product pages with one clear “Add to cart”, a cart with quantity controls, and a checkout that shows delivery address, payment method and the total together.',
+    metrics: [],
+    deliverables: ['Home and category browsing', 'Product page', 'Cart and checkout', 'Profile'],
+    wireframeHighlights: ['One-screen checkout'],
+  },
 ];
+
+/** Display order on the site: awards first, then the strongest case studies, then builds. */
+const ORDER = [
+  'qualityhub', 'babasika', 'habita', 'novaro', 'orin-ai', 'maison-ozo', 'pocketa',
+  'ventics-ai', 'carecell', 'forge-ai', 'smartajo', 'vale', 'quickbill', 'cartflow',
+];
+
+export const PROJECTS: ProjectItem[] = [...ALL_PROJECTS].sort(
+  (a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99),
+);
+
 
 export const BRICK_COMPANIES = [
   {
