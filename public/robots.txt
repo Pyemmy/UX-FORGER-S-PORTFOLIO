@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://uxforger.live/sitemap.xml
+Sitemap: https://uxforger.vercel.app/sitemap.xml

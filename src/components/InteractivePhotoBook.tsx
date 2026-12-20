@@ -132,9 +132,9 @@ export const InteractivePhotoBook: React.FC = () => {
               ref={coverRef}
               type="button"
               onClick={open}
-              aria-label="Open the photo book: The person behind the work"
               className="group relative block w-full text-left"
             >
+              <span className="sr-only">Open the photo book: </span>
               {/* Page edges */}
               <span aria-hidden="true" className="absolute -right-2.5 bottom-2.5 top-2.5 flex w-4 flex-col justify-around rounded-r-md border border-line bg-[#F2ECE1] px-0.5 py-2">
                 {Array.from({ length: 6 }).map((_, i) => (

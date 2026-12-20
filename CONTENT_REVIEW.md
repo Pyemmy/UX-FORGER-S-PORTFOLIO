@@ -87,7 +87,6 @@ including some exact copy:
 |---|---|---|
 | Hero blocks + mascots | `image_35287cec.png` | "I design / products / and I / ship them." |
 | Contact footer card | `image_980997b5.png` | "got an idea?" / "Let's build something fun." |
-| Ask-me chat phone | `Screenshot_2026-11-02…png` (Marvelous Rose) | "Your project could be next.", "Can we hop on a call?", "Start your project with me…" |
 | Project cards + sticky-note testimonials | `image_0ed0c9f9.png` and others (Jinadu Rashedat) | Layout only (the "…Yunno ?" notes were removed) |
 
 Borrowing patterns is normal. Identical headlines and lines can get recognised in the Lagos design community,

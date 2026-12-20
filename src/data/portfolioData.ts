@@ -54,15 +54,6 @@ export interface ProjectItem {
   myRoleTitle?: string;
 }
 
-export interface CapabilityItem {
-  id: string;
-  emoji: string;
-  title: string;
-  summary: string;
-  outcomes: string[];
-  tags: string[];
-}
-
 export interface TestimonialItem {
   id: string;
   quote: string;
@@ -89,8 +80,8 @@ export const PERSONAL_INFO = {
   email: 'uxforger@gmail.com',
   phone: '+234 810 752 2288',
   phoneDisplay: '+234 810 752 2288',
-  website: 'https://uxforger.live',
-  websiteDisplay: 'uxforger.live',
+  website: 'https://uxforger.vercel.app',
+  websiteDisplay: 'uxforger.vercel.app',
   location: 'Lagos, Nigeria (open to remote)',
   cvPdfUrl: '/Owoade_Opeyemi_CV.pdf',
   cvFileName: 'Owoade_Opeyemi_CV.pdf',
@@ -135,60 +126,6 @@ export const AWARDS_LIST = [
   },
 ];
 
-export const CAPABILITIES: CapabilityItem[] = [
-  {
-    id: 'complex-products',
-    emoji: '💡',
-    title: 'Complex products',
-    summary:
-      'I make products with lots of moving parts easier to understand and use — from university compliance systems to micro-pension engines.',
-    outcomes: [
-      'Evidence-backed problem framing and PRDs',
-      'User journey mapping & operational bottlenecks audit',
-      'Information architecture for multi-stakeholder workflows',
-    ],
-    tags: ['Information Architecture', 'User Journeys', 'Edge Cases'],
-  },
-  {
-    id: 'design-systems',
-    emoji: '⭐',
-    title: 'Design systems',
-    summary:
-      'I help teams build products that feel consistent, without having to solve the same problems over and over. Component libraries in Figma & code.',
-    outcomes: [
-      'Figma token hierarchies mapped to Tailwind CSS',
-      'Accessible components with zero handoff ambiguity',
-      'Living documentation and cross-platform design guidelines',
-    ],
-    tags: ['Figma Tokens', 'Tailwind CSS', 'Accessible Components'],
-  },
-  {
-    id: 'design-engineering',
-    emoji: '🛠️',
-    title: 'Design engineering',
-    summary:
-      'I design in Figma and work in code, so I can help bring the finished experience to life with AI-assisted velocity and zero fidelity loss.',
-    outcomes: [
-      'Rapid functional prototypes in React & TypeScript',
-      'Micro-interactions that communicate state without friction',
-      'Zero layout shifts and WCAG AA contrast standards',
-    ],
-    tags: ['Google AI Studio', 'Prompt Engineering', 'GitHub & Vercel'],
-  },
-  {
-    id: 'figuring-out',
-    emoji: '💬',
-    title: 'Figuring out what to build',
-    summary:
-      'Sometimes the problem isn’t clear yet. I run discovery, talk to users, and write product specs so teams build the right thing first.',
-    outcomes: [
-      'Qualitative user research and usability teardowns',
-      'Hypothesis validation before writing a line of code',
-      'Feature prioritization frameworks and scoping',
-    ],
-    tags: ['User Research', 'Product PRDs', 'Usability Testing'],
-  },
-];
 
 const clip = (name: string, tint: string) => ({
   src: `/assets/projects/videos/${name}.mp4`,
@@ -1681,64 +1618,4 @@ export const BOOK_CHAPTERS: BookChapter[] = [
   },
 ];
 
-export interface BeyondWorkItem {
-  id: string;
-  emoji: string;
-  title: string;
-  tagline: string;
-  description: string;
-  color: string;
-  bgTint: string;
-  borderColor: string;
-  photo?: { src: string; alt: string };
-}
-
-export const BEYOND_WORK_ITEMS: BeyondWorkItem[] = [
-  {
-    id: 'cooking',
-    emoji: '🍳',
-    title: 'Culinary Craft & Cooking',
-    tagline: 'Treating recipes like iterative design sprints',
-    description:
-      'Cooking is my favorite creative outlet off-screen. Balancing spices, timing heat, and plating a dish requires the exact same patience, sensory empathy, and iterative taste as refining micro-interactions.',
-    color: '#EE5828',
-    bgTint: 'rgba(238, 88, 40, 0.06)',
-    borderColor: 'rgba(238, 88, 40, 0.25)',
-    photo: { src: '/assets/photos/cooking.webp', alt: 'Chopped onions and carrots, a simmering sauce, and the finished spaghetti' },
-  },
-  {
-    id: 'gaming',
-    emoji: '🎮',
-    title: 'Gaming & System Strategy',
-    tagline: 'Deconstructing game mechanics & feedback loops',
-    description:
-      'From cooperative board games to tactical video games, I love dissecting progression trees, player incentives, and feedback loops. It directly influenced my work on the Pivot therapeutic recovery game.',
-    color: '#3062F7',
-    bgTint: 'rgba(48, 98, 247, 0.06)',
-    borderColor: 'rgba(48, 98, 247, 0.25)',
-    photo: { src: '/assets/photos/gaming.webp', alt: 'Holding a PlayStation controller in front of a racing game on a laptop' },
-  },
-  {
-    id: 'conversations',
-    emoji: '💬',
-    title: 'Late-Night Deep Talks',
-    tagline: 'Exploring psychology, mental models & ideas',
-    description:
-      'I thrive on thoughtful conversations about human behavior, why people use certain tools, and where technology is taking society. The best product insights often begin in unstructured debates with friends.',
-    color: '#9B8AF5',
-    bgTint: 'rgba(155, 138, 245, 0.06)',
-    borderColor: 'rgba(155, 138, 245, 0.25)',
-  },
-  {
-    id: 'community',
-    emoji: '🤝',
-    title: 'Meeting People & Community',
-    tagline: 'Connecting with ambitious builders & creators',
-    description:
-      'Whether mentoring aspiring designers at Forge Academy or brainstorming with founders at hackathons, I love connecting with curious, driven individuals who want to build meaningful things.',
-    color: '#2FA06A',
-    bgTint: 'rgba(47, 160, 106, 0.06)',
-    borderColor: 'rgba(47, 160, 106, 0.25)',
-  },
-];
 

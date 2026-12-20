@@ -6,13 +6,10 @@ import { SectionHeader } from './components/ui/SectionHeader';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { Hero } from './components/sections/Hero';
 import { WorkSection } from './components/sections/WorkSection';
-import { CapabilitiesSection } from './components/sections/CapabilitiesSection';
 import { AboutSection } from './components/sections/AboutSection';
-import { PlaygroundSection } from './components/sections/PlaygroundSection';
 import { ContactFooter } from './components/sections/ContactFooter';
 import { CompanyBricks } from './components/CompanyBricks';
 import { TestimonialCarousel } from './components/TestimonialCarousel';
-import { InteractiveChatPhone } from './components/InteractiveChatPhone';
 
 // Overlays are code-split: they load in the background after first paint.
 const loadCaseStudy = () => import('./components/FullScreenCaseStudy');
@@ -190,7 +187,6 @@ export default function App() {
           <main id="main" tabIndex={-1} className="outline-none">
             <Hero onNavigate={navigate} />
             <WorkSection onOpenProject={openProject} onViewAll={openProjects} />
-            <CapabilitiesSection />
             <AboutSection onNavigate={navigate} />
 
             <section id="experience" aria-labelledby="experience-title" className="cv-auto mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
@@ -206,20 +202,6 @@ export default function App() {
               <TestimonialCarousel />
             </section>
 
-            <PlaygroundSection />
-
-            <section id="ask" aria-labelledby="ask-title" className="cv-auto mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-24">
-              <SectionHeader
-                id="ask-title"
-                title="Ask The UX Forger"
-                subtitle="A playful chat to check availability, explore project decisions or grab my CV. Tap a suggestion or type a question."
-              />
-              <InteractiveChatPhone
-                onOpenResumeModal={() => setIsResumeOpen(true)}
-                onOpenContactForm={() => navigate('contact')}
-                onSelectProject={openProjectBySlug}
-              />
-            </section>
           </main>
 
           <ContactFooter onOpenResume={() => setIsResumeOpen(true)} onNavigate={navigate} />

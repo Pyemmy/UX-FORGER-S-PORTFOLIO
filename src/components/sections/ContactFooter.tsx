@@ -27,6 +27,52 @@ const Sparkle: React.FC<{ fill: string; className: string; delay: number }> = ({
   </motion.span>
 );
 
+// Hero colours, cycled through the letters when they heat up
+const HEAT = ['#3062F7', '#F4BE24', '#EE5828', '#2FA06A', '#9B8AF5'];
+const WORDS = ['The', 'UX', 'Forger'];
+
+/**
+ * The name mark: one giant line that always fits the width. Letters drop in like
+ * they're being hammered into place, and glow in the hero colours when touched.
+ */
+const Wordmark: React.FC = () => {
+  let n = 0;
+  return (
+    <div className="mt-14 [container-type:inline-size] sm:mt-20">
+      <p
+        role="img"
+        aria-label="The UX Forger"
+        className="flex select-none items-baseline justify-between whitespace-nowrap font-display font-black leading-[0.8] tracking-[-0.05em] text-ink"
+        style={{ fontSize: '18.2cqw' }}
+      >
+        {WORDS.map((word, w) => (
+          <span key={word} aria-hidden="true" className={`inline-flex ${w === 0 ? 'text-[0.62em]' : ''}`}>
+            {word.split('').map((ch) => {
+              const i = n++;
+              const heat = HEAT[i % HEAT.length];
+              return (
+                <motion.span
+                  key={i}
+                  tabIndex={-1}
+                  className="inline-block origin-bottom"
+                  initial={{ y: '-70%', opacity: 0, rotate: i % 2 ? 8 : -8 }}
+                  whileInView={{ y: '0%', opacity: 1, rotate: 0 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  whileHover={{ y: '-12%', rotate: i % 2 ? 6 : -6, color: heat, transition: SPRING_BOUNCY }}
+                  whileTap={{ y: '-12%', rotate: i % 2 ? 6 : -6, color: heat }}
+                  transition={{ ...SPRING_BOUNCY, delay: 0.05 + i * 0.045 }}
+                >
+                  {ch}
+                </motion.span>
+              );
+            })}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+};
+
 interface ContactFooterProps {
   onOpenResume: () => void;
   onNavigate: (id: string) => void;
@@ -142,14 +188,11 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({ onOpenResume, onNa
         </ul>
       </motion.div>
 
-      <div className="mt-8 flex flex-col items-center justify-between gap-4 font-mono text-xs text-ink-3 sm:flex-row">
-        <p className="flex items-center gap-2">
-          <span className="font-bold text-ink">The UX Forger</span>
-          <span aria-hidden="true">·</span>
-          <span>{PERSONAL_INFO.name}</span>
-        </p>
+      <Wordmark />
+
+      <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t-2 border-ink pt-5 font-mono text-xs text-ink-3 sm:flex-row">
         <p>
-          Designed &amp; built by me · © {year}
+          {PERSONAL_INFO.name} · Forged in Lagos · © {year}
         </p>
         <div className="flex items-center gap-4">
           <button type="button" onClick={onOpenResume} className="underline underline-offset-4 transition-colors hover:text-ink">

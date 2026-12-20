@@ -8,18 +8,15 @@ import { SPRING_SNAPPY } from '../../utils/motion';
 
 export const NAV_LINKS = [
   { id: 'work', label: 'Work', long: 'Selected work', color: '#F4BE24' },
-  { id: 'capabilities', label: 'Expertise', long: 'What I work on', color: '#3062F7' },
   { id: 'about', label: 'About', long: 'Story & photo book', color: '#EE5828' },
-  { id: 'playground', label: 'Playground', long: 'Leave a note', color: '#9B8AF5' },
+  { id: 'experience', label: 'Experience', long: 'Where I’ve been', color: '#3062F7' },
   { id: 'contact', label: 'Contact', long: 'Say hello', color: '#2FA06A' },
 ] as const;
 
 // Sections that "belong" to a nav item for scroll-spy purposes
-const SPY_IDS = ['work', 'capabilities', 'about', 'experience', 'testimonials', 'playground', 'ask', 'contact'];
+const SPY_IDS = ['work', 'about', 'experience', 'testimonials', 'contact'];
 const SPY_TO_NAV: Record<string, string> = {
-  experience: 'about',
-  testimonials: 'about',
-  ask: 'playground',
+  testimonials: 'experience',
 };
 
 interface SiteHeaderProps {

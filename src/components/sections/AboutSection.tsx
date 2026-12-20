@@ -1,13 +1,9 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ArrowDown } from 'lucide-react';
-import { BEYOND_WORK_ITEMS, PERSONAL_INFO } from '../../data/portfolioData';
+import { PERSONAL_INFO } from '../../data/portfolioData';
 import { SectionHeader } from '../ui/SectionHeader';
 import { Reveal, RevealItem } from '../ui/Reveal';
-import { SmartImage } from '../ui/SmartImage';
 import { InteractivePhotoBook } from '../InteractivePhotoBook';
-import { sizeOf } from '../../data/imageSizes';
-import { SPRING_SOFT } from '../../utils/motion';
 
 const STATS = [
   { value: '2×', label: 'Award winner', color: 'text-cobalt-ink' },
@@ -26,8 +22,6 @@ interface AboutSectionProps {
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
-  const photos = BEYOND_WORK_ITEMS.filter((i) => i.photo);
-
   return (
     <section id="about" aria-labelledby="about-title" className="cv-auto mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
       <SectionHeader
@@ -132,85 +126,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
           </div>
         </RevealItem>
       </Reveal>
-
-      {/* Beyond the screen */}
-      <div className="mb-20">
-        <Reveal className="mb-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div>
-            <RevealItem>
-              <p className="mb-1 font-mono text-xs font-bold uppercase tracking-wider text-coral-ink">Beyond the screen</p>
-            </RevealItem>
-            <RevealItem>
-              <h3 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                Life off the keyboard
-              </h3>
-            </RevealItem>
-            <RevealItem>
-              <p className="mt-2 max-w-sm text-sm text-ink-3">
-                The things that keep me curious, grounded and refreshed, and quietly shape how I design.
-              </p>
-            </RevealItem>
-          </div>
-
-          {/* Polaroids */}
-          <div className="flex shrink-0 items-end justify-center gap-3 pr-2 sm:justify-end" aria-label="Photos from life off the keyboard">
-            {photos.map((item, i) => {
-              const size = sizeOf(item.photo!.src);
-              return (
-                <motion.figure
-                  key={item.id}
-                  initial={{ opacity: 0, y: 20, rotate: i === 0 ? -14 : 14 }}
-                  whileInView={{ opacity: 1, y: 0, rotate: i === 0 ? -5 : 6 }}
-                  viewport={{ once: true, amount: 0.5 }}
-                  whileHover={{ rotate: 0, scale: 1.06, zIndex: 10 }}
-                  transition={{ ...SPRING_SOFT, delay: 0.1 + i * 0.1 }}
-                  className="relative w-32 rounded-md border border-black/10 bg-white p-2 pb-7 shadow-[0_14px_30px_-12px_rgba(40,30,20,0.4)] sm:w-36"
-                >
-                  <div className="aspect-[4/5] overflow-hidden rounded-sm bg-paper-3">
-                    <SmartImage
-                      src={item.photo!.src}
-                      alt={item.photo!.alt}
-                      width={size?.w}
-                      height={size?.h}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <figcaption className="absolute inset-x-0 bottom-1.5 text-center font-serif text-[11px] italic text-ink-3">
-                    {item.id === 'cooking' ? 'Sunday spaghetti' : 'Racing break'}
-                  </figcaption>
-                </motion.figure>
-              );
-            })}
-          </div>
-        </Reveal>
-
-        <Reveal as="ul" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" stagger={0.08}>
-          {BEYOND_WORK_ITEMS.map((item) => (
-            <RevealItem as="li" key={item.id}>
-              <article className="lift flex h-full flex-col justify-between rounded-2xl border-2 border-ink bg-white p-5 shadow-brutal-sm hover:shadow-[5px_6px_0_#141618]">
-                <div className="space-y-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-black/10 text-xl"
-                    style={{ backgroundColor: item.bgTint }}
-                  >
-                    {item.emoji}
-                  </span>
-                  <div>
-                    <h4 className="font-display text-base font-bold leading-tight text-ink">{item.title}</h4>
-                    <p className="mt-0.5 font-mono text-[11px] font-semibold text-ink-3">{item.tagline}</p>
-                  </div>
-                  <p className="text-xs leading-relaxed text-ink-3">{item.description}</p>
-                </div>
-                <div className="mt-3 flex items-center gap-1.5 border-t border-paper pt-3 font-mono text-[10px] font-bold uppercase text-ink-3">
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: item.color }} aria-hidden="true" />
-                  Personal pursuit
-                </div>
-              </article>
-            </RevealItem>
-          ))}
-        </Reveal>
-      </div>
 
       {/* Photo book */}
       <Reveal className="text-center">
