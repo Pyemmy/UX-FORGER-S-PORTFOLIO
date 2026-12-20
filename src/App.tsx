@@ -44,6 +44,12 @@ export default function App() {
     if (projectsOpen) setMounted((m) => (m.projects ? m : { ...m, projects: true }));
   }, [selectedProject, isResumeOpen, projectsOpen]);
 
+  // Tell the splash screen (index.html) that the app is up and interactive
+  useEffect(() => {
+    (window as Window & { __uxfReady?: boolean }).__uxfReady = true;
+    window.dispatchEvent(new Event('uxf:ready'));
+  }, []);
+
   // Warm the overlay chunks once the page is idle so they open instantly
   useEffect(() => {
     const warm = () => {

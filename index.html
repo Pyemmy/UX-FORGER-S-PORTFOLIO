@@ -37,12 +37,70 @@
 
     <!-- Splash: shown once per visit while fonts, the first showreel clip and key images load -->
     <script>
-      try {
-        if (!sessionStorage.getItem('uxf-splash') && !/bot|crawl|spider|preview/i.test(navigator.userAgent)) {
-          document.documentElement.classList.add('splashing');
-          setTimeout(function () { document.documentElement.classList.remove('splashing'); }, 7000);
+      // Runs before the stylesheet so the counter moves from the first paint. Waits for the fonts, the first
+      // posters and the app itself; only then warms the first showreel clip, so it never competes with the
+      // app's own code for bandwidth. Always clears within 5 s of opening the link.
+      (function () {
+        var html = document.documentElement;
+        try {
+          if (sessionStorage.getItem('uxf-splash') || /bot|crawl|spider|preview/i.test(navigator.userAgent)) return;
+        } catch (e) {
+          return;
         }
-      } catch (e) {}
+        html.classList.add('splashing');
+        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var MIN = reduce ? 400 : 1200, MAX = 5000;
+        var total = 0, loaded = 0, shown = 0, done = false;
+        var v = '/assets/projects/videos/';
+        function track(p) { total++; Promise.resolve(p).then(tick, tick); }
+        function tick() { loaded++; }
+        function img(src) { return new Promise(function (r) { var i = new Image(); i.onload = i.onerror = r; i.src = src; }); }
+        function onReady(fn) { if (window.__uxfReady) fn(); else addEventListener('uxf:ready', fn); }
+        track(img(v + 'maison-ozo-poster.webp'));
+        track(img(v + 'pocketa-poster.webp'));
+        track(new Promise(function (r) {
+          addEventListener('DOMContentLoaded', function () { document.fonts ? document.fonts.ready.then(r, r) : r(); });
+        }));
+        track(new Promise(onReady));
+        track(new Promise(function (r) {
+          onReady(function () {
+            var vid = document.createElement('video');
+            vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
+            vid.oncanplaythrough = vid.onerror = r;
+            vid.src = v + 'maison-ozo.mp4';
+            vid.load();
+            setTimeout(r, 1500);
+          });
+        }));
+        function frame() {
+          if (done) return;
+          var t = performance.now();
+          var fill = document.querySelector('.sp-fill'), num = document.querySelector('.sp-num');
+          var target = Math.max(loaded / total, 0.9 * Math.min(1, t / MAX)) * 100;
+          if (t < MIN) target = Math.min(target, (t / MIN) * 96);
+          shown += (target - shown) * (reduce ? 1 : 0.14);
+          var pct = Math.min(100, Math.round(shown));
+          if (fill) fill.style.transform = 'scaleX(' + Math.max(0.02, shown / 100) + ')';
+          if (num) num.textContent = pct + '%';
+          if ((loaded >= total && t >= MIN && pct >= 99) || t >= MAX) return finish();
+          setTimeout(frame, 16);
+        }
+        function finish() {
+          done = true;
+          var splash = document.getElementById('splash');
+          var fill = document.querySelector('.sp-fill'), num = document.querySelector('.sp-num');
+          if (fill) fill.style.transform = 'scaleX(1)';
+          if (num) num.textContent = '100%';
+          try { sessionStorage.setItem('uxf-splash', '1'); } catch (e) {}
+          setTimeout(function () {
+            html.classList.add('splash-out');
+            setTimeout(function () { html.classList.remove('splashing'); }, reduce ? 0 : 280);
+            setTimeout(function () { if (splash) splash.remove(); html.classList.remove('splash-out'); }, 1000);
+          }, 220);
+        }
+        frame();
+        setTimeout(function () { if (!done) finish(); }, MAX + 1500);
+      })();
     </script>
     <style>
       #splash { display: none; }
@@ -53,7 +111,7 @@
         background-image: radial-gradient(rgba(20, 22, 24, 0.13) 1px, transparent 1.2px);
         background-size: 22px 22px;
         color: #141618; font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
-        animation: splash-failsafe 0.6s 7s forwards;
+        animation: splash-failsafe 0.6s 6.5s forwards;
       }
       .splash-out #splash {
         transform: translateY(-104%); border-radius: 0 0 48% 48% / 0 0 14vh 14vh;
@@ -116,57 +174,6 @@
       </div>
       <p class="sp-foot">Owoade Opeyemi · Product Designer</p>
     </div>
-    <script>
-      (function () {
-        var html = document.documentElement;
-        if (!html.classList.contains('splashing')) return;
-        var splash = document.getElementById('splash');
-        var fill = splash.querySelector('.sp-fill');
-        var num = splash.querySelector('.sp-num');
-        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var MIN = reduce ? 500 : 1200, MAX = 3800, t0 = Date.now();
-        var total = 0, loaded = 0, shown = 0, done = false;
-        function track(p) { total++; Promise.resolve(p).then(tick, tick); }
-        function tick() { loaded++; }
-        function img(src) { return new Promise(function (r) { var i = new Image(); i.onload = i.onerror = r; i.src = src; }); }
-        if (document.fonts && document.fonts.ready) track(document.fonts.ready);
-        var v = '/assets/projects/videos/';
-        ['maison-ozo-poster.webp', 'pocketa-poster.webp', 'novaro-poster.webp', 'forge-ai-poster.webp'].forEach(function (f) { track(img(v + f)); });
-        track(new Promise(function (r) {
-          var vid = document.createElement('video');
-          vid.muted = true; vid.playsInline = true; vid.preload = 'auto';
-          vid.oncanplaythrough = vid.onerror = r;
-          vid.src = v + 'maison-ozo.mp4';
-          vid.load();
-        }));
-        track(new Promise(function (r) { if (document.readyState === 'complete') r(); else addEventListener('load', r); }));
-        function frame() {
-          if (done) return;
-          var t = Date.now() - t0;
-          // Real progress, nudged forward by time so a slow asset never freezes the bar
-          var target = Math.max(loaded / total, 0.9 * Math.min(1, t / MAX)) * 100;
-          if (t < MIN) target = Math.min(target, (t / MIN) * 96);
-          shown += (target - shown) * (reduce ? 1 : 0.14);
-          var pct = Math.min(100, Math.round(shown));
-          fill.style.transform = 'scaleX(' + Math.max(0.02, shown / 100) + ')';
-          num.textContent = pct + '%';
-          if ((loaded >= total && t >= MIN && pct >= 99) || t >= MAX + 600) return finish();
-          setTimeout(frame, 16);
-        }
-        function finish() {
-          done = true;
-          fill.style.transform = 'scaleX(1)';
-          num.textContent = '100%';
-          try { sessionStorage.setItem('uxf-splash', '1'); } catch (e) {}
-          setTimeout(function () {
-            html.classList.add('splash-out');
-            setTimeout(function () { html.classList.remove('splashing'); }, reduce ? 0 : 280);
-            setTimeout(function () { splash.remove(); html.classList.remove('splash-out'); }, 1000);
-          }, 220);
-        }
-        frame();
-      })();
-    </script>
     <div id="root"><!--app-html--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

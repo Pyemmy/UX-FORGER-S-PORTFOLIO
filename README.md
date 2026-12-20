@@ -83,7 +83,7 @@ curved project wall in the footer. After adding a video, make one with
 
 - The splash screen lives in `index.html` (plain HTML, CSS and a small script, so it paints before the app
   loads). It shows once per visit while the fonts, the first showreel clip and the first posters load, for at
-  least 1.2 s and at most about 4 s. To change what it waits for, edit the list of files in that script.
+  least 1.2 s and never more than 5 s after the link opens (it waits for the app itself, then warms the first clip). To change what it waits for, edit the script in the `<head>`.
 - Tab icons (`favicon.ico`, `favicon.png`, `icon-192.png`, `apple-touch-icon.png`) are cropped from
   `public/assets/photos/portrait.webp`.
 - The link-preview image is `public/og-image.jpg` (1200×630). Edit `scripts/og/og.html`, then run
